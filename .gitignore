@@ -30,3 +30,8 @@ next-env.d.ts
 /.cursor/
 .cursorindexingignore
 .env*
+scripts/_wewin_pdf_text.txt
+
+__pycache__/
+*.pyc
+*.pdf

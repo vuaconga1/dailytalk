@@ -1,26 +1,51 @@
 "use client";
 
 import { useMemo } from "react";
-import { tokenize } from "@/domain/karaoke";
+import { tokenize, type Token } from "@/domain/karaoke";
 
 type Props = {
   text: string;
   activeWord: number;
   onWordClick?: (wordIndex: number) => void;
+  /** Vocabulary phrases to keep visually emphasized (case-insensitive). */
+  boldPhrases?: string[];
   className?: string;
 };
 
-export function KaraokeLine({ text, activeWord, onWordClick, className = "" }: Props) {
+function tokenInBold(token: Token, text: string, bold: string[]): boolean {
+  if (!bold.length) return false;
+  const lower = text.toLowerCase();
+  for (const phrase of bold) {
+    const needle = phrase.toLowerCase();
+    let from = 0;
+    while (from <= lower.length - needle.length) {
+      const at = lower.indexOf(needle, from);
+      if (at < 0) break;
+      const end = at + needle.length;
+      if (token.start >= at && token.end <= end) return true;
+      from = at + 1;
+    }
+  }
+  return false;
+}
+
+export function KaraokeLine({ text, activeWord, onWordClick, boldPhrases = [], className = "" }: Props) {
   const tokens = useMemo(() => tokenize(text), [text]);
+  const boldFlags = useMemo(
+    () => tokens.map((t) => tokenInBold(t, text, boldPhrases)),
+    [tokens, text, boldPhrases],
+  );
 
   return (
     <p className={`text-sm md:text-base leading-relaxed ${className}`}>
       {tokens.map((token, i) => {
-        let stateClass = "text-slate-400";
+        let stateClass = boldFlags[i] ? "font-bold text-[#8B4513]" : "text-slate-400";
         if (i === activeWord) {
           stateClass = "bg-navy text-white font-bold ring-2 ring-navy/20 scale-[1.04]";
         } else if (i < activeWord) {
-          stateClass = "text-navy font-semibold";
+          stateClass = boldFlags[i] ? "font-bold text-[#8B4513]" : "text-navy font-semibold";
+        } else if (activeWord < 0) {
+          stateClass = boldFlags[i] ? "font-bold text-[#8B4513]" : "text-ink";
         }
 
         const clickable = Boolean(onWordClick);
@@ -50,4 +75,3 @@ export function KaraokeLine({ text, activeWord, onWordClick, className = "" }: P
     </p>
   );
 }
-

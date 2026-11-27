@@ -194,6 +194,7 @@ export function useMedia() {
   /**
    * Browser speech synthesis with boundary tracking.
    * Prefers localService voice for reliable onboundary events in Chromium.
+   * Optional `gender` picks a matching English voice when available (WeWIN dual-speaker).
    */
   const speakTracked = useCallback(
     (
@@ -202,6 +203,7 @@ export function useMedia() {
       callbacks?: {
         onStart?: () => void;
         onBoundary?: (charIndex: number) => void;
+        gender?: "female" | "male";
       },
     ): Promise<void> => {
       stopSound();
@@ -216,8 +218,14 @@ export function useMedia() {
 
         const voices = speechSynthesis.getVoices();
         const enVoices = voices.filter((v) => v.lang.startsWith("en"));
+        const byGender =
+          callbacks?.gender === "female"
+            ? enVoices.find((v) => /female|zira|samantha|victoria|karen|susan/i.test(v.name))
+            : callbacks?.gender === "male"
+              ? enVoices.find((v) => /male|david|mark|daniel|george|alex/i.test(v.name))
+              : undefined;
         const localVoice = enVoices.find((v) => v.localService);
-        const voice = localVoice ?? enVoices[0];
+        const voice = byGender ?? localVoice ?? enVoices[0];
         if (voice) utterance.voice = voice;
 
         let settled = false;
@@ -375,7 +383,7 @@ export function useMedia() {
       };
       recognizerRef.current = recognizer;
       setRecording("voice");
-      onStatus("Đang nghe… hãy nói câu trả lời bằng tiếng Anh.");
+      onStatus("Đang nghe… hãy nói câu trả lời bằng ngôn ngữ đang học.");
       recognizer.start();
     },
     [stopSound],

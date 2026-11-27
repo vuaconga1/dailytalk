@@ -30,7 +30,7 @@ export const POST = authedRoute(async (req, user) => {
         reserveProviderCall(learner.id, "transcribe", true),
       ]);
       const lesson = normalizeLesson(attempt.lesson);
-      const text = (await transcribe(audio, mime, lesson)).slice(0, 1000);
+      const text = (await transcribe(audio, mime, lesson, profile)).slice(0, 1000);
       logUsageLater(learner.id, "transcribe", { bytes: audio.length }, aiConfig.stt);
       if (!text) return { text, turns: null, aiOff: false };
       return {

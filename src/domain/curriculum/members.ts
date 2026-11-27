@@ -1,7 +1,13 @@
 import type { Audience, ClusterId, Member } from "./types";
 
 type People = Partial<Record<Audience, [string, string]>>;
-const m = (cluster: ClusterId, job: string, vars?: Record<string, string>, people?: People): Member => ({ cluster, job, vars, people });
+const m = (
+  cluster: ClusterId,
+  job: string,
+  vars?: Record<string, string>,
+  people?: People,
+  jobZh?: string,
+): Member => ({ cluster, job, ...(jobZh ? { jobZh } : {}), vars, people });
 
 type IndustryMembers = { fallback: Member; positions: Record<string, Member> };
 
@@ -49,15 +55,15 @@ export const INDUSTRY_MEMBERS: Record<string, IndustryMembers> = {
     },
   },
   hr_admin: {
-    fallback: m("office", "HR and admin officer"),
+    fallback: m("office", "HR and admin officer", undefined, undefined, "人事行政专员"),
     positions: {
-      "Nhân viên nhân sự": m("office", "HR officer", { doc: "the employee handbook" }),
-      "Chuyên viên tuyển dụng": m("office", "recruiter", { doc: "the job description" }),
+      "Nhân viên nhân sự": m("office", "HR officer", { doc: "the employee handbook" }, undefined, "人事专员"),
+      "Chuyên viên tuyển dụng": m("office", "recruiter", { doc: "the job description" }, undefined, "招聘专员"),
       "Chuyên viên đào tạo": m("education", "training specialist", { class: "the training session" }, { customers: ["trainee", "học viên"] }),
-      "Nhân viên hành chính": m("office", "administrative officer"),
-      "Trợ lý giám đốc": m("office", "executive assistant", { doc: "the meeting schedule" }),
-      "Thư ký": m("office", "secretary", { doc: "the meeting agenda" }),
-      "Quản lý nhân sự": m("office", "HR manager", { doc: "the HR policy" }),
+      "Nhân viên hành chính": m("office", "administrative officer", undefined, undefined, "行政专员"),
+      "Trợ lý giám đốc": m("office", "executive assistant", { doc: "the meeting schedule" }, undefined, "总裁助理"),
+      "Thư ký": m("office", "secretary", { doc: "the meeting agenda" }, undefined, "秘书"),
+      "Quản lý nhân sự": m("office", "HR manager", { doc: "the HR policy" }, undefined, "人事经理"),
     },
   },
   marketing: {
@@ -191,8 +197,8 @@ export const INDUSTRY_MEMBERS: Record<string, IndustryMembers> = {
       "Trợ giảng": m("education", "teaching assistant"),
       "Gia sư": m("education", "tutor", { class: "the lesson" }),
       "Chuyên viên tư vấn tuyển sinh": m("sales", "admissions consultant", { product: "our course" }),
-      "Chuyên viên học vụ": m("office", "academic affairs officer", { doc: "the class schedule" }),
-      "Quản lý trung tâm": m("office", "centre manager", { doc: "the monthly report" }),
+      "Chuyên viên học vụ": m("office", "academic affairs officer", { doc: "the class schedule" }, undefined, "教务专员"),
+      "Quản lý trung tâm": m("office", "centre manager", { doc: "the monthly report" }, undefined, "中心经理"),
     },
   },
   healthcare: {
@@ -299,14 +305,14 @@ export const INDUSTRY_MEMBERS: Record<string, IndustryMembers> = {
     },
   },
   public_sector: {
-    fallback: m("office", "civil servant", { doc: "the application form" }),
+    fallback: m("office", "civil servant", { doc: "the application form" }, undefined, "公务员"),
     positions: {
-      "Công chức": m("office", "civil servant", { doc: "the application form" }),
-      "Cán bộ hành chính": m("office", "administrative officer", { doc: "the application form" }),
-      "Cán bộ ngoại giao": m("office", "diplomat", { doc: "the agenda" }),
+      "Công chức": m("office", "civil servant", { doc: "the application form" }, undefined, "公务员"),
+      "Cán bộ hành chính": m("office", "administrative officer", { doc: "the application form" }, undefined, "行政干部"),
+      "Cán bộ ngoại giao": m("office", "diplomat", { doc: "the agenda" }, undefined, "外交官"),
       "Cán bộ thuế": m("finance_legal", "tax officer", { doc: "the tax return" }),
       "Cán bộ hải quan": m("finance_legal", "customs officer", { doc: "the customs declaration" }),
-      "Chuyên viên chính sách": m("office", "policy officer", { doc: "the policy draft" }),
+      "Chuyên viên chính sách": m("office", "policy officer", { doc: "the policy draft" }, undefined, "政策专员"),
     },
   },
   security: {
@@ -332,13 +338,13 @@ export const INDUSTRY_MEMBERS: Record<string, IndustryMembers> = {
     },
   },
   ngo: {
-    fallback: m("office", "project officer", { doc: "the project proposal" }),
+    fallback: m("office", "project officer", { doc: "the project proposal" }, undefined, "项目专员"),
     positions: {
-      "Nhân viên dự án": m("office", "project officer", { doc: "the project proposal" }),
-      "Điều phối viên dự án": m("office", "project coordinator", { doc: "the project plan" }),
-      "Nhân viên phát triển cộng đồng": m("office", "community development officer", { doc: "the project report" }),
-      "Chuyên viên gây quỹ": m("office", "fundraising officer", { doc: "the funding proposal" }),
-      "Nhân viên đối ngoại": m("office", "external relations officer", { doc: "the meeting agenda" }),
+      "Nhân viên dự án": m("office", "project officer", { doc: "the project proposal" }, undefined, "项目专员"),
+      "Điều phối viên dự án": m("office", "project coordinator", { doc: "the project plan" }, undefined, "项目协调员"),
+      "Nhân viên phát triển cộng đồng": m("office", "community development officer", { doc: "the project report" }, undefined, "社区发展专员"),
+      "Chuyên viên gây quỹ": m("office", "fundraising officer", { doc: "the funding proposal" }, undefined, "筹款专员"),
+      "Nhân viên đối ngoại": m("office", "external relations officer", { doc: "the meeting agenda" }, undefined, "外联专员"),
     },
   },
   telecom: {
@@ -362,7 +368,7 @@ export const INDUSTRY_MEMBERS: Record<string, IndustryMembers> = {
     },
   },
   other: {
-    fallback: m("office", "staff member"),
+    fallback: m("office", "staff member", undefined, undefined, "职员"),
     positions: {},
   },
 };

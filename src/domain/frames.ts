@@ -25,10 +25,16 @@ const CONTRACTIONS: [RegExp, string][] = [
   [/\b(\w+)n't\b/g, "$1 not"],
 ];
 
-/** Lower-case words only, contractions expanded; `{placeholders}` survive as words. */
+const HAS_CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]/;
+
+/** Lower-case Latin words; CJK kept as-is. Contractions expanded; `{placeholders}` survive. */
 export function normalizeWords(s: string): string {
   let out = s.toLowerCase().replace(/[’‘]/g, "'");
   for (const [re, to] of CONTRACTIONS) out = out.replace(re, to);
+  if (HAS_CJK.test(out)) {
+    // Keep letters, digits, CJK, placeholders; drop other punctuation/spaces for dense matching.
+    return out.replace(/[^\p{L}\p{N}'{}_]+/gu, "").trim();
+  }
   return out.replace(/[^a-z0-9'{}_]+/g, " ").trim();
 }
 
@@ -39,6 +45,17 @@ export function frameParts(frame: string): string[] {
 
 /** True when every fixed part of the frame appears in the sentence, in order. */
 export function usesFrame(frame: string, sentence: string): boolean {
+  const cjk = HAS_CJK.test(frame) || HAS_CJK.test(sentence);
+  if (cjk) {
+    const line = normalizeWords(sentence);
+    let from = 0;
+    for (const part of frameParts(frame)) {
+      const at = line.indexOf(part, from);
+      if (at < 0) return false;
+      from = at + part.length;
+    }
+    return true;
+  }
   const line = ` ${normalizeWords(sentence)} `;
   let from = 0;
   for (const part of frameParts(frame)) {

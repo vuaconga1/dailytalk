@@ -1,6 +1,14 @@
 import { createHash } from "node:crypto";
-import { profileLabels } from "@/domain/profile";
-import { INDUSTRIES, OTHER, slugify, type GradeLevelId, type LevelId, type TeachingPurposeId } from "@/domain/profile-options";
+import { learningLanguageOf, profileLabels } from "@/domain/profile";
+import {
+  INDUSTRIES,
+  OTHER,
+  slugify,
+  type GradeLevelId,
+  type LearningLanguageId,
+  type LevelId,
+  type TeachingPurposeId,
+} from "@/domain/profile-options";
 import type { LearnerProfile, Lesson, PlanDay, StudyPlan } from "@/domain/types";
 import { INDUSTRY_MEMBERS } from "./members";
 import { INTERVIEW_DAYS, TRAVEL_DAYS } from "./modules";
@@ -18,6 +26,9 @@ import {
 /** Authored content targets short, simple sentences; other levels are adapted by AI when available. */
 export const CURRICULUM_LEVEL: LevelId = "elementary";
 const CURRICULUM_VERSION = 2;
+
+/** Clusters with a full Mandarin curriculum (same situations as English). */
+export const ZH_CLUSTERS = new Set<ClusterId>(["office"]);
 
 /** Labels without loading 30-day blobs — used by bank metadata. */
 export const CLUSTER_LABELS: Record<ClusterId, string> = {
@@ -58,32 +69,50 @@ const CLUSTER_LOADERS: Record<ClusterId, () => Promise<Cluster>> = {
   household: () => import("@/data/curriculum/household").then((m) => m.household),
 };
 
-const clusterCache = new Map<ClusterId, Promise<Cluster>>();
+const ZH_CLUSTER_LOADERS: Partial<Record<ClusterId, () => Promise<Cluster>>> = {
+  office: () => import("@/data/curriculum/zh/office").then((m) => m.officeZh),
+};
+
+const clusterCache = new Map<string, Promise<Cluster>>();
 
 /** Loads one job-cluster curriculum module (cached). Avoids pulling all 14 files on every soft-nav. */
-export function loadCluster(id: ClusterId): Promise<Cluster> {
-  let hit = clusterCache.get(id);
+export function loadCluster(id: ClusterId, language: LearningLanguageId = "en"): Promise<Cluster> {
+  const lang = language === "zh" && ZH_CLUSTER_LOADERS[id] ? "zh" : "en";
+  const key = `${id}:${lang}`;
+  let hit = clusterCache.get(key);
   if (!hit) {
-    hit = CLUSTER_LOADERS[id]();
-    clusterCache.set(id, hit);
+    hit = (lang === "zh" ? ZH_CLUSTER_LOADERS[id]! : CLUSTER_LOADERS[id])();
+    clusterCache.set(key, hit);
   }
   return hit;
 }
 
 /** All clusters — for validation scripts / audio gen, not learner hot paths. */
-export async function loadAllClusters(): Promise<Record<ClusterId, Cluster>> {
+export async function loadAllClusters(language: LearningLanguageId = "en"): Promise<Record<ClusterId, Cluster>> {
   const ids = Object.keys(CLUSTER_LOADERS) as ClusterId[];
-  const entries = await Promise.all(ids.map(async (id) => [id, await loadCluster(id)] as const));
+  const entries = await Promise.all(ids.map(async (id) => [id, await loadCluster(id, language)] as const));
   return Object.fromEntries(entries) as Record<ClusterId, Cluster>;
 }
 
-const MODULES: Record<string, CurriculumDay[]> = {
+const MODULES_EN: Record<string, CurriculumDay[]> = {
   travel: TRAVEL_DAYS,
   interview: INTERVIEW_DAYS,
 };
+
+let modulesZh: Promise<Record<string, CurriculumDay[]>> | null = null;
+function loadModulesZh(): Promise<Record<string, CurriculumDay[]>> {
+  if (!modulesZh) {
+    modulesZh = import("@/data/curriculum/zh/modules").then((m) => ({
+      travel: m.TRAVEL_DAYS_ZH,
+      interview: m.INTERVIEW_DAYS_ZH,
+    }));
+  }
+  return modulesZh;
+}
+
 /** Roadmap refs that point at the travel / interview modules rather than the job cluster. */
 export function isModuleRef(ref: string | undefined): boolean {
-  return Boolean(ref && ref.split(":")[0] in MODULES);
+  return Boolean(ref && ref.split(":")[0] in MODULES_EN);
 }
 const TRAVEL_SLOTS = [19, 20];
 const INTERVIEW_SLOTS = [26, 27];
@@ -176,13 +205,29 @@ type Context = {
   jobVi: string;
   audiences: Audience[];
   gradeLevel?: GradeLevelId;
+  language: LearningLanguageId;
+  modules: Record<string, CurriculumDay[]>;
 };
 
+function mergeVars(clusterVars: Record<string, string>, memberVars: Record<string, string> | undefined, language: LearningLanguageId) {
+  if (language !== "zh") return { ...clusterVars, ...(memberVars ?? {}) };
+  const out = { ...clusterVars };
+  for (const [key, value] of Object.entries(memberVars ?? {})) {
+    // Keep Mandarin overrides only; English member vars would break Chinese dialogues.
+    if (/[\u3400-\u9fff]/.test(value)) out[key] = value;
+  }
+  return out;
+}
+
 async function contextOf(profile: LearnerProfile): Promise<Context> {
+  const language = learningLanguageOf(profile);
   const member = memberFor(profile);
-  const cluster = await loadCluster(member.cluster);
+  const useZh = language === "zh" && ZH_CLUSTERS.has(member.cluster);
+  const lang: LearningLanguageId = useZh ? "zh" : "en";
+  const cluster = await loadCluster(member.cluster, lang);
   const gradeLevel = profile.grade_level ?? (cluster.tracks ? "lower_secondary" : undefined);
   const track = gradeLevel && cluster.tracks ? cluster.tracks[gradeLevel] : null;
+  const modules = lang === "zh" ? await loadModulesZh() : MODULES_EN;
   return {
     cluster,
     track,
@@ -191,17 +236,19 @@ async function contextOf(profile: LearnerProfile): Promise<Context> {
     jobVi: lowerFirst(profileLabels(profile).position),
     audiences: audiencesFor(profile),
     gradeLevel,
+    language: lang,
+    modules,
   };
 }
 
 function varsFor(ctx: Context, audience: Audience | null): Record<string, string> {
+  const job = ctx.language === "zh" ? (ctx.member.jobZh ?? ctx.member.job) : ctx.member.job;
   const vars: Record<string, string> = {
-    ...ctx.cluster.vars,
-    ...ctx.member.vars,
-    job: ctx.member.job,
+    ...mergeVars(ctx.cluster.vars, ctx.member.vars, ctx.language),
+    job,
     job_vi: ctx.jobVi,
   };
-  vars.a_job = `${article(ctx.member.job)} ${ctx.member.job}`;
+  vars.a_job = ctx.language === "zh" ? job : `${article(job)} ${job}`;
   if (ctx.track) {
     vars.grade = ctx.track.gradeLabel;
     if (!ctx.member.vars?.class) vars.class = ctx.track.className;
@@ -211,11 +258,15 @@ function varsFor(ctx: Context, audience: Audience | null): Record<string, string
     if (!ctx.member.vars?.class) vars.class = generic.className;
   }
   if (audience) {
-    const [en, vi] = ctx.track?.people?.[audience] ?? ctx.member.people?.[audience] ?? ctx.cluster.people[audience];
+    const pair =
+      ctx.language === "zh"
+        ? ctx.cluster.people[audience]
+        : (ctx.track?.people?.[audience] ?? ctx.member.people?.[audience] ?? ctx.cluster.people[audience]);
+    const [person, personVi] = pair;
     Object.assign(vars, {
-      person: en,
-      person_vi: vi,
-      a_person: `${article(en)} ${en}`,
+      person,
+      person_vi: personVi,
+      a_person: ctx.language === "zh" ? person : `${article(person)} ${person}`,
     });
   }
   return vars;
@@ -246,7 +297,7 @@ type DayRef = {
 function resolveRef(ref: string, ctx: Context): DayRef | null {
   const [source, i, audience] = ref.split(":");
   const index = Number(i);
-  const days = source === ctx.cluster.id ? ctx.assembled : MODULES[source];
+  const days = source === ctx.cluster.id ? ctx.assembled : ctx.modules[source];
   const day = days?.[index];
   if (!day) return null;
   const picked = source === ctx.cluster.id ? pickAudience(day, ctx.audiences) : ((audience || null) as Audience | null);
@@ -279,16 +330,22 @@ export async function buildPlan(profile: LearnerProfile): Promise<StudyPlan> {
   });
   const subject = ctx.cluster.id === "literature" ? "Văn" : ctx.cluster.id === "math" ? "Toán" : "";
   const purposes = profile.teaching_purposes ?? [];
+  const wantedZh = learningLanguageOf(profile) === "zh";
+  const langLabel = ctx.language === "zh" ? "tiếng Trung" : "tiếng Anh";
+  const fallbackNote =
+    wantedZh && ctx.language !== "zh"
+      ? " (lộ trình tiếng Trung đang mở dần; nhóm nghề của bạn tạm học bằng tiếng Anh, cùng tình huống)."
+      : "";
   const goal = subject
-    ? `Sau 30 ngày, bạn tự tin dùng tiếng Anh khi dạy ${subject}: ${[
+    ? `Sau 30 ngày, bạn tự tin dùng ${langLabel} khi dạy ${subject}: ${[
         "giảng bài và giao bài cho học sinh",
         purposes.includes("talk_parents") ? "trao đổi với phụ huynh" : "",
         purposes.includes("talk_colleagues") ? "trao đổi với đồng nghiệp" : "",
         purposes.includes("report_manager") ? "báo cáo với quản lý" : "",
       ]
         .filter(Boolean)
-        .join(", ")}.`
-    : `Sau 30 ngày, bạn tự tin dùng tiếng Anh trong công việc ${ctx.jobVi}: ${ctx.cluster.summary}.`;
+        .join(", ")}.${fallbackNote}`
+    : `Sau 30 ngày, bạn tự tin dùng ${langLabel} trong công việc ${ctx.jobVi}: ${ctx.cluster.summary}.${fallbackNote}`;
   return {
     goal,
     days,
@@ -304,7 +361,10 @@ export async function renderLesson(ref: string, profile: LearnerProfile, level: 
   const f = (s: string) => fill(s, vars);
   const dialogue = r.day.dialogue.map(f);
   const vocabulary = r.day.words.map(([word, ipa, pos, meaning]) => {
-    const example = dialogue.find((line) => line.toLowerCase().includes(word.toLowerCase()));
+    const needle = word.toLowerCase();
+    const example = dialogue.find((line) =>
+      ctx.language === "zh" ? line.includes(word) : line.toLowerCase().includes(needle),
+    );
     return {
       word,
       ipa,
@@ -328,9 +388,9 @@ export async function renderLesson(ref: string, profile: LearnerProfile, level: 
     dialogue,
     roleplay: { role, goal: task, opening },
   };
-  const hash = createHash("sha256").update(JSON.stringify(content)).digest("hex").slice(0, 12);
+  const hash = createHash("sha256").update(JSON.stringify({ lang: ctx.language, ...content })).digest("hex").slice(0, 12);
   return {
-    id: `cur-${r.source}-${r.index + 1}-${hash}`,
+    id: `cur-${ctx.language}-${r.source}-${r.index + 1}-${hash}`,
     level,
     version: CURRICULUM_VERSION,
     ...content,

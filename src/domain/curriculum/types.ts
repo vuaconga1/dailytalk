@@ -108,6 +108,8 @@ export type Member = {
   cluster: ClusterId;
   /** English job title, e.g. "sales executive". */
   job: string;
+  /** Mandarin job title for Chinese lessons; falls back to `job` when absent. */
+  jobZh?: string;
   vars?: Record<string, string>;
   people?: Partial<Record<Audience, [en: string, vi: string]>>;
 };

@@ -61,8 +61,9 @@ export function classify(input: ProfileInput): Classification {
   } else {
     add("vocabulary", 1, `từ vựng chuyên sâu hơn cho ${labels.industry}`);
   }
+  const langName = input.learning_language === "zh" ? "tiếng Trung" : "tiếng Anh";
   if (input.frequency === "rarely" || input.frequency === "monthly") {
-    add("reflex", 2, "bạn ít có dịp dùng tiếng Anh nên phản xạ cần được luyện đều mỗi ngày");
+    add("reflex", 2, `bạn ít có dịp dùng ${langName} nên phản xạ cần được luyện đều mỗi ngày`);
   }
   for (const g of input.goals) for (const [s, w, why] of GOAL_SKILLS[g] ?? []) add(s, w, why);
   for (const a of input.audiences) for (const [s, w, why] of AUDIENCE_SKILLS[a] ?? []) add(s, w, why);
@@ -72,7 +73,7 @@ export function classify(input: ProfileInput): Classification {
     .slice(0, 3)
     .map(([skill, { why }]) => ({ skill, label: SKILL_LABELS[skill], why_vi: why.charAt(0).toUpperCase() + why.slice(1) }));
 
-  const adjusted = level !== input.self_level ? ` Vì bạn hầu như chưa dùng tiếng Anh, buổi đầu sẽ bắt đầu nhẹ hơn một bậc.` : "";
+  const adjusted = level !== input.self_level ? ` Vì bạn hầu như chưa dùng ${langName}, buổi đầu sẽ bắt đầu nhẹ hơn một bậc.` : "";
   return {
     level,
     level_label: info.label,

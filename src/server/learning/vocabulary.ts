@@ -2,22 +2,25 @@ import "server-only";
 import { loadAllClusters } from "@/domain/curriculum";
 import { normalizeLesson } from "@/domain/content";
 import { PARTS_OF_SPEECH, type PartOfSpeech } from "@/domain/frames";
+import type { LearningLanguageId } from "@/domain/profile-options";
 import { buildVocabularyIndex, type CatalogIndustry, type VocabGroup, type VocabWord } from "@/domain/vocabulary-catalog";
 import { prisma } from "@/server/db";
 
-let cached: Promise<CatalogIndustry[]> | null = null;
+const cached = new Map<LearningLanguageId, Promise<CatalogIndustry[]>>();
 
 /** Authored curriculum vocabulary, grouped by industry and position. Cached for the server process. */
-export function vocabularyIndex(): Promise<CatalogIndustry[]> {
-  if (!cached) {
-    cached = loadAllClusters()
+export function vocabularyIndex(language: LearningLanguageId = "en"): Promise<CatalogIndustry[]> {
+  let hit = cached.get(language);
+  if (!hit) {
+    hit = loadAllClusters(language)
       .then((clusters) => buildVocabularyIndex(clusters))
       .catch((error) => {
-        cached = null;
+        cached.delete(language);
         throw error;
       });
+    cached.set(language, hit);
   }
-  return cached;
+  return hit;
 }
 
 function bankWord(raw: {
@@ -54,7 +57,10 @@ export async function bankVocabulary(clusterLabel: string, job: string, seen: Se
     for (const item of lesson.vocabulary) {
       const withExample =
         item.example?.trim() ||
-        lesson.dialogue.find((line) => line.toLowerCase().includes((item.word ?? "").toLowerCase()));
+        lesson.dialogue.find(
+          (line) =>
+            line.includes(item.word ?? "") || line.toLowerCase().includes((item.word ?? "").toLowerCase()),
+        );
       const word = bankWord({ ...item, example: withExample || undefined });
       if (!word) continue;
       const key = word.word.toLowerCase();

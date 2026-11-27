@@ -1,7 +1,14 @@
 import type { PartOfSpeech } from "@/domain/frames";
-import type { FrequencyId, GenderId, GradeLevelId, LevelId, TeachingPurposeId } from "@/domain/profile-options";
+import type {
+  FrequencyId,
+  GenderId,
+  GradeLevelId,
+  LearningLanguageId,
+  LevelId,
+  TeachingPurposeId,
+} from "@/domain/profile-options";
 
-export type { FrequencyId, LevelId, PartOfSpeech };
+export type { FrequencyId, LearningLanguageId, LevelId, PartOfSpeech };
 
 export type FrameNote = {
   /** Vietnamese meaning of the frame. */
@@ -68,6 +75,8 @@ export type LearnerProfile = {
   position_other: string;
   audiences: string[];
   goals: string[];
+  /** Target speaking language; absent on profiles saved before Chinese support → treat as "en". */
+  learning_language?: LearningLanguageId;
   /** Set only for classroom-teaching positions. */
   grade_level?: GradeLevelId;
   /** Set only for classroom-teaching positions. Adult lessons are included only when selected. */

@@ -1,0 +1,233 @@
+import type { CurriculumDay } from "@/domain/curriculum/types";
+
+/** Business-trip lessons in Mandarin. Replaces study days 19–20. */
+export const TRAVEL_DAYS_ZH: CurriculumDay[] = [
+  {
+    title: "在酒店办理入住",
+    situation: "Nhận phòng khách sạn khi đi công tác nước ngoài",
+    skill: "listening",
+    focus: "Nghe và trả lời câu hỏi thủ tục",
+    goal: "Làm thủ tục nhận phòng, hỏi giờ ăn sáng, giờ trả phòng và wifi",
+    with: [],
+    words: [
+      ["预订", "yù dìng", "n", "đặt phòng trước"],
+      ["护照", "hù zhào", "n", "hộ chiếu"],
+      ["房卡", "fáng kǎ", "n", "thẻ từ phòng"],
+      ["早餐", "zǎo cān", "n", "bữa sáng"],
+      ["退房", "tuì fáng", "phrv", "trả phòng"],
+    ],
+    frames: [
+      {
+        en: "我有预订，名字是…。",
+        vi: "Tôi có đặt phòng, tên là ….",
+        structure: "我有预订，名字是 + họ tên",
+        usage: "Dùng ở quầy khách sạn khi đã đặt trước. Nói họ tên rõ, sẵn sàng đánh vần nếu lễ tân hỏi lại.",
+      },
+      {
+        en: "这是我的…。",
+        vi: "Đây là … của tôi.",
+        structure: "这是我的 + giấy tờ",
+        usage: "Đưa hộ chiếu hoặc giấy tờ thì nói 这是我的. Với nhiều thứ thì đổi thành 这些是我的.",
+      },
+      {
+        en: "…是几点？",
+        vi: "… là mấy giờ?",
+        structure: "Việc + 是几点？",
+        usage: "Hỏi giờ của một hoạt động cố định, như 早餐是几点. Trả lời thường là 从…到….",
+      },
+      {
+        en: "请您告诉我…，好吗？",
+        vi: "Nhờ anh/chị cho tôi biết …, được không?",
+        structure: "请您告诉我 + thông tin，好吗？",
+        usage: "请您告诉我 lịch sự hơn là hỏi thẳng. 好吗 khép câu khi nói với lễ tân.",
+      },
+    ],
+    dialogue: [
+      "晚上好。欢迎来到格兰德酒店。需要什么？",
+      "晚上好。我有预订，名字是阮兰。",
+      "谢谢，阮女士。请给我看一下护照。",
+      "好的。这是我的护照。",
+      "谢谢。您住805，这是房卡。",
+      "谢谢。早餐是几点？",
+      "早餐在二楼供应，六点到十点。",
+      "好的。请您告诉我退房时间和无线网密码，好吗？",
+    ],
+    roleplay: [
+      "国外酒店前台",
+      "Nhận phòng, đưa hộ chiếu, hỏi giờ ăn sáng, giờ trả phòng và wifi",
+      "晚上好，欢迎光临。您有预订吗？",
+    ],
+  },
+  {
+    title: "出差时第一次见外国主人",
+    situation: "Gặp đối tác nước ngoài lần đầu khi đi công tác và trò chuyện trên đường về khách sạn",
+    skill: "reflex",
+    focus: "Chào hỏi, cảm ơn và trò chuyện xã giao",
+    goal: "Chào đối tác, cảm ơn sự đón tiếp, kể về chuyến đi và hỏi lịch làm việc",
+    with: [],
+    words: [
+      ["航班", "háng bān", "n", "chuyến bay"],
+      ["机场", "jī chǎng", "n", "sân bay"],
+      ["时差", "shí chā", "n", "lệch múi giờ"],
+      ["交通", "jiāo tōng", "n", "giao thông"],
+      ["日程安排", "rì chéng ān pái", "n", "lịch làm việc"],
+    ],
+    frames: [
+      {
+        en: "谢谢您在…接我。",
+        vi: "Cảm ơn anh/chị đã đón tôi ở ….",
+        structure: "谢谢您在 + nơi + 接我",
+        usage: "在 + nơi đứng trước động từ 接. 谢谢您在机场接我 cảm ơn đúng việc người kia đã làm.",
+      },
+      {
+        en: "这是我第一次来…。",
+        vi: "Đây là lần đầu tôi đến ….",
+        structure: "这是我第一次来 + địa điểm",
+        usage: "第一次来 + nơi trả lời câu hỏi đã đến đây chưa, và mở chuyện xã giao.",
+      },
+      {
+        en: "我很期待…。",
+        vi: "Tôi rất mong ….",
+        structure: "我很期待 + việc sắp tới",
+        usage: "期待 đi với cuộc họp hoặc ngày mai. 很 đứng trước để lời mong chờ rõ hơn.",
+      },
+      {
+        en: "我们可以先过一下…吗？",
+        vi: "Chúng ta xem qua … trước được không?",
+        structure: "我们可以先过一下 + lịch hoặc kế hoạch + 吗？",
+        usage: "过一下 nghĩa là xem lướt cùng nhau. 先 cho thấy làm việc này trước khi đến khách sạn xong.",
+      },
+    ],
+    dialogue: [
+      "欢迎来新加坡！航班还顺利吗？",
+      "挺好的，谢谢。谢谢您在机场接我。",
+      "不客气。您是第一次来吗？",
+      "是的，这是我第一次来新加坡。",
+      "会不会有时差？",
+      "有一点。我很期待明天的会。",
+      "我也期待。路上交通不堵，很快到酒店。",
+      "太好了。我们可以先过一下明天的日程安排吗？",
+    ],
+    roleplay: [
+      "来机场接你的外国主人",
+      "Chào hỏi, cảm ơn, kể về chuyến bay và hỏi lịch làm việc ngày mai",
+      "你好！你是从越南来的吧？欢迎！",
+    ],
+  },
+];
+
+/** Job-interview lessons in Mandarin. Replaces study days 26–27. */
+export const INTERVIEW_DAYS_ZH: CurriculumDay[] = [
+  {
+    title: "在面试里介绍自己",
+    situation: "Giới thiệu bản thân và kinh nghiệm làm {job_vi} trong buổi phỏng vấn",
+    skill: "fluency",
+    focus: "Giới thiệu bản thân có cấu trúc",
+    goal: "Giới thiệu kinh nghiệm, trách nhiệm, điểm mạnh và một thành tích trong 1 phút",
+    with: [],
+    words: [
+      ["从业经历", "cóng yè jīng lì", "n", "kinh nghiệm làm việc"],
+      ["承担", "chéng dān", "v", "đảm nhận"],
+      ["优势", "yōu shì", "n", "điểm mạnh"],
+      ["团队精神", "tuán duì jīng shén", "n", "tinh thần làm việc nhóm"],
+      ["做到", "zuò dào", "v", "làm được, đạt được"],
+    ],
+    frames: [
+      {
+        en: "我做…做了…年。",
+        vi: "Tôi làm … được … năm.",
+        structure: "我做 + chức danh + 做了 + số + 年",
+        usage: "Nói làm một việc bao nhiêu năm thì lặp 做: 我做这个工作做了三年. Chức danh đứng sau 做 thứ nhất, số năm đứng sau 做了.",
+      },
+      {
+        en: "我当时承担…。",
+        vi: "Lúc đó tôi đảm nhận ….",
+        structure: "我当时承担 + việc",
+        usage: "当时 chỉ công việc trước. 承担 đi thẳng với việc chính, không cần giới từ.",
+      },
+      {
+        en: "我最大的优势是…。",
+        vi: "Điểm mạnh lớn nhất của tôi là ….",
+        structure: "我最大的优势是 + điểm mạnh",
+        usage: "最大的 chọn một điểm mạnh. 是 đứng trước điểm đó. Nên thêm ví dụ ngắn ở câu sau.",
+      },
+      {
+        en: "我很自豪的是…。",
+        vi: "Điều tôi tự hào là ….",
+        structure: "我很自豪的是 + thành tích",
+        usage: "的是 đưa một kết quả cụ thể. Thường kể việc đã xảy ra, có năm hoặc kết quả rõ.",
+      },
+    ],
+    dialogue: [
+      "谢谢您来。请介绍一下自己。",
+      "谢谢。我的从业经历是这样的：我做{job}做了三年。",
+      "很好。上一份工作您承担什么？",
+      "我当时承担日常事务和每周的报告。",
+      "明白。您最大的优势是什么？",
+      "我最大的优势是有团队精神。",
+      "能举一个工作里的例子吗？",
+      "可以。我很自豪的是，去年我帮团队做到了目标。",
+    ],
+    roleplay: [
+      "一家国际公司的面试官",
+      "Giới thiệu kinh nghiệm, trách nhiệm, điểm mạnh và một thành tích",
+      "早上好。我们开始吧。请你介绍一下自己。",
+    ],
+  },
+  {
+    title: "回答常见的面试问题",
+    situation: "Trả lời các câu hỏi phỏng vấn thường gặp cho vị trí {job_vi}",
+    skill: "structure",
+    focus: "Trả lời có lý do và ví dụ cụ thể",
+    goal: "Trả lời câu hỏi về lý do ứng tuyển, một khó khăn đã vượt qua và mục tiêu 5 năm",
+    with: [],
+    words: [
+      ["职位", "zhí wèi", "n", "vị trí công việc"],
+      ["挑战", "tiǎo zhàn", "n", "thử thách"],
+      ["解决", "jiě jué", "v", "giải quyết"],
+      ["目标", "mù biāo", "n", "mục tiêu"],
+      ["提升", "tí shēng", "v", "nâng lên, cải thiện"],
+    ],
+    frames: [
+      {
+        en: "我是因为…才申请的。",
+        vi: "Tôi ứng tuyển là vì ….",
+        structure: "我是因为 + lý do + 才申请的",
+        usage: "是…的 nhấn lý do. 因为 đứng sau 是, 才申请的 khép câu. Nói lý do gắn với công việc, không chỉ nói lương.",
+      },
+      {
+        en: "比如说，…",
+        vi: "Ví dụ, ….",
+        structure: "比如说，+ câu ví dụ đủ ý",
+        usage: "比如说 đưa một việc cụ thể ngay sau ý chung. Phía sau là một câu hoàn chỉnh.",
+      },
+      {
+        en: "最后，…",
+        vi: "Cuối cùng, ….",
+        structure: "最后，+ kết quả",
+        usage: "最后 khép một câu chuyện khó bằng kết quả. Đặt đầu câu, rồi nói điều đã xảy ra.",
+      },
+      {
+        en: "五年后，我希望…。",
+        vi: "Năm năm nữa, tôi hy vọng ….",
+        structure: "五年后，我希望 + việc muốn làm",
+        usage: "五年后 chỉ mốc tương lai. 希望 đi với điều mình muốn trở thành, như 提升能力.",
+      },
+    ],
+    dialogue: [
+      "您为什么申请这个职位？",
+      "我是因为想在国际团队工作才申请的。",
+      "请说一个工作中的挑战。",
+      "有一位客户当时不满意。比如说，订单晚了三次。",
+      "您是怎么解决的？",
+      "我每天给他打电话，跟他说明情况。最后，他签了新合同。",
+      "很好。您将来的目标是什么？",
+      "五年后，我希望提升能力，并带一个小组。",
+    ],
+    roleplay: [
+      "在问常见问题的面试官",
+      "Trả lời 3 câu hỏi phỏng vấn, mỗi câu có lý do hoặc ví dụ",
+      "谢谢。那你为什么想做这份工作？",
+    ],
+  },
+];

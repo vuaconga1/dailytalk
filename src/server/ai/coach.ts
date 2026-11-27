@@ -1,9 +1,10 @@
 import "server-only";
 import { framesUsed } from "@/domain/frames";
+import { learningLanguageOf } from "@/domain/profile";
 import type { GoalStatus, LearnerProfile, Lesson, LevelSignal, Summary, Turn } from "@/domain/types";
 import { AIError } from "@/lib/errors";
 import { isDemo, isRecord, isText, learnerContext, text, type Usage } from "./config";
-import { COACH_PROMPT, SUMMARY_PROMPT } from "./prompts";
+import { coachPrompt, summaryPrompt } from "./prompts";
 
 type BaseSummary = Omit<Summary, "mode" | "frames_used" | "turn_count" | "voice_turns" | "pronunciation_note">;
 
@@ -11,12 +12,19 @@ const GOAL_STATUSES: GoalStatus[] = ["achieved", "needs_review", "insufficient_e
 const LEVEL_SIGNALS: LevelSignal[] = ["below", "match", "above"];
 
 /** Rule-based coach: follows the counterpart's lines of the lesson dialogue, then asks for missing frames. */
-export function scriptedReply(lesson: Lesson, turns: Turn[]): string {
+export function scriptedReply(lesson: Lesson, turns: Turn[], lang: "en" | "zh" = "en"): string {
   const said = turns.filter((t) => t.role === "user").map((t) => t.text);
   const used = framesUsed(lesson.frames, said);
   const unused = lesson.frames.filter((_, i) => !used[i]);
   const follow = lesson.dialogue.filter((_, i) => i % 2 === 0).slice(1);
   const n = said.length;
+  if (lang === "zh") {
+    return n <= follow.length
+      ? `${["很好！", "不错。", "明白了。"][(n - 1) % 3]} ${follow[n - 1]}`
+      : unused.length
+        ? `很好。请再用今天的句型：“${unused[0]}”。你能自己说一句吗？`
+        : "太棒了！四个句型你都用到了。可以结束练习，查看总结。";
+  }
   return n <= follow.length
     ? `${["Nice!", "Great.", "I see."][(n - 1) % 3]} ${follow[n - 1]}`
     : unused.length
@@ -25,13 +33,14 @@ export function scriptedReply(lesson: Lesson, turns: Turn[]): string {
 }
 
 export async function reply(profile: LearnerProfile, lesson: Lesson, turns: Turn[], maxTurns: number): Promise<[string, Usage]> {
-  if (isDemo) return [scriptedReply(lesson, turns), {}];
+  const lang = learningLanguageOf(profile);
+  if (isDemo) return [scriptedReply(lesson, turns, lang), {}];
   const said = turns.filter((t) => t.role === "user").map((t) => t.text);
   const used = framesUsed(lesson.frames, said);
   const unused = lesson.frames.filter((_, i) => !used[i]);
   const { title, situation, level, frames, vocabulary, roleplay } = lesson;
   const [out, usage] = await text(
-    COACH_PROMPT,
+    coachPrompt(lang),
     {
       learner: learnerContext(profile),
       lesson: { title, situation, level, frames, vocabulary: vocabulary.map((v) => `${v.word}: ${v.meaning}`), roleplay },
@@ -90,7 +99,7 @@ export async function summarize(profile: LearnerProfile, lesson: Lesson, turns: 
   const utterances = turns.filter((t) => t.role === "user").map((t) => t.text);
   if (isDemo) return [demoSummary(lesson, utterances), {}];
   const [obj, usage] = await text(
-    SUMMARY_PROMPT,
+    summaryPrompt(learningLanguageOf(profile)),
     {
       learner: learnerContext(profile),
       lesson: {

@@ -1,14 +1,22 @@
 import type { NextConfig } from "next";
 
+/** Admin Panel (+ local) may embed this app in an iframe. */
+const FRAME_ANCESTORS = [
+  "'self'",
+  "https://admin.wewin.edu.vn",
+  "https://*.wewin.edu.vn",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+].join(" ");
+
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "same-origin" },
-  { key: "X-Frame-Options", value: "DENY" },
   // Speaking practice records from the microphone; deny it to any embedded origin.
   { key: "Permissions-Policy", value: "camera=(), microphone=(self), geolocation=()" },
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+    value: `frame-ancestors ${FRAME_ANCESTORS}; base-uri 'self'; object-src 'none'; form-action 'self'`,
   },
 ];
 

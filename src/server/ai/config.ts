@@ -1,7 +1,7 @@
 /** Server-only AI adapter. All models are configurable; no paid calls in demo. */
 import "server-only";
 import OpenAI from "openai";
-import { profileLabels } from "@/domain/profile";
+import { learningLanguageOf, profileLabels } from "@/domain/profile";
 import { levelInfo } from "@/domain/profile-options";
 import type { LearnerProfile } from "@/domain/types";
 import { AIError } from "@/lib/errors";
@@ -130,11 +130,13 @@ export const isTextList = (v: unknown, min: number, max: number, len: number): v
 /** What the AI needs to know about the learner (labels, never raw ids). */
 export function learnerContext(profile: LearnerProfile) {
   const labels = profileLabels(profile);
+  const learning_language = learningLanguageOf(profile);
   return {
     industry: labels.industry,
     position: labels.position,
     communicates_with: labels.audiences,
     goals: labels.goals,
+    learning_language,
     ...(labels.grade ? { grade: labels.grade } : {}),
     ...(labels.teaching_purposes.length ? { teaching_purposes: labels.teaching_purposes } : {}),
     level: levelInfo(profile.working_level ?? profile.classification.level).label,

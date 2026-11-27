@@ -188,7 +188,7 @@ export function PracticeStep({ lesson, practice, expired, remaining, demo, media
         </div>
       </div>
       <SectionHeading index={1} title="Hội thoại với AI">
-        Giữ nút micro và nói bằng tiếng Anh, thả ra khi nói xong. Lời bạn nói sẽ hiện thành chữ bên dưới.
+        Giữ nút micro và nói bằng ngôn ngữ đang học, thả ra khi nói xong. Lời bạn nói sẽ hiện thành chữ bên dưới.
       </SectionHeading>
 
       {!practice ? (

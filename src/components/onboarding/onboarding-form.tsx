@@ -6,7 +6,23 @@ import { api, errorMessage } from "@/client/api";
 import { EMAIL_MAX, PHONE_MAX } from "@/domain/contact";
 import { isLightPace } from "@/domain/pace";
 import { MAX_AGE, MIN_AGE, NAME_MAX } from "@/domain/profile";
-import { AUDIENCES, DURATIONS, FREQUENCIES, GENDERS, GOALS, GRADE_LEVELS, INDUSTRIES, isTeachingPosition, labelOf, LEVELS, OTHER, TEACHING_PURPOSES, type Option } from "@/domain/profile-options";
+import {
+  AUDIENCES,
+  DURATIONS,
+  FREQUENCIES,
+  GENDERS,
+  GOALS,
+  GRADE_LEVELS,
+  INDUSTRIES,
+  isTeachingPosition,
+  labelOf,
+  languageName,
+  LANGUAGES,
+  LEVELS,
+  OTHER,
+  TEACHING_PURPOSES,
+  type Option,
+} from "@/domain/profile-options";
 
 export type OnboardingValues = Form;
 
@@ -21,6 +37,7 @@ type Form = {
   position_other: string;
   audiences: string[];
   goals: string[];
+  learning_language: string;
   grade_level: string;
   teaching_purposes: string[];
   self_level: string;
@@ -42,6 +59,7 @@ const EMPTY: Form = {
   position_other: "",
   audiences: [],
   goals: [],
+  learning_language: "",
   grade_level: "",
   teaching_purposes: [],
   self_level: "",
@@ -133,13 +151,16 @@ export function OnboardingForm({
   const industryLabel = form.industry === OTHER ? form.industry_other : sector?.label;
   const positionLabel = form.position === OTHER ? form.position_other : sector?.positions.find((p) => p.id === form.position)?.label;
 
+  const lang = languageName(form.learning_language || "en");
+
   function review(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!form.learning_language) return setError("Hãy chọn ngôn ngữ bạn muốn học.");
     if (!form.audiences.length) return setError("Hãy chọn ít nhất một đối tượng giao tiếp.");
-    if (!form.goals.length) return setError("Hãy chọn ít nhất một mục tiêu học tiếng Anh.");
+    if (!form.goals.length) return setError(`Hãy chọn ít nhất một mục tiêu học ${lang}.`);
     if (isTeachingPosition(form.industry, form.position)) {
       if (!GRADE_LEVELS.some((item) => item.id === form.grade_level)) return setError("Hãy chọn cấp học bạn đang dạy.");
-      if (!form.teaching_purposes.length) return setError("Hãy chọn ít nhất một mục đích học tiếng Anh.");
+      if (!form.teaching_purposes.length) return setError(`Hãy chọn ít nhất một mục đích học ${lang}.`);
     }
     setError("");
     setStep("confirm");
@@ -167,16 +188,17 @@ export function OnboardingForm({
       ["Giới tính", labelOf(GENDERS, form.gender) ?? ""],
       ["Công việc", industryLabel ?? ""],
       ["Vị trí", positionLabel ?? ""],
+      ["Ngôn ngữ học", labelOf(LANGUAGES, form.learning_language) ?? ""],
       ...(isTeachingPosition(form.industry, form.position)
         ? ([
-            ["Mục đích học tiếng Anh", form.teaching_purposes.map((id) => TEACHING_PURPOSES.find((item) => item.id === id)?.label ?? id).join(", ")],
+            [`Mục đích học ${lang}`, form.teaching_purposes.map((id) => TEACHING_PURPOSES.find((item) => item.id === id)?.label ?? id).join(", ")],
             ["Cấp đang dạy", GRADE_LEVELS.find((item) => item.id === form.grade_level)?.label ?? ""],
           ] as [string, string][])
         : []),
       ["Giao tiếp với", form.audiences.map((a) => labelOf(AUDIENCES, a)).join(", ")],
       ["Mục tiêu", form.goals.map((g) => labelOf(GOALS, g)).join(", ")],
       ["Trình độ hiện tại", labelOf(LEVELS, form.self_level) ?? ""],
-      ["Tần suất dùng tiếng Anh", labelOf(FREQUENCIES, form.frequency) ?? ""],
+      [`Tần suất dùng ${lang}`, labelOf(FREQUENCIES, form.frequency) ?? ""],
       ["Thời gian học mong muốn", labelOf(DURATIONS, form.duration_months) ?? ""],
       ["Giờ học", `${form.study_time} · ${form.reminders ? "có nhắc học" : "không nhắc"}`],
       ...(form.reminders
@@ -327,7 +349,7 @@ export function OnboardingForm({
         {isTeachingPosition(form.industry, form.position) && (
           <>
             <div className="field md:col-span-2">
-              <label>Bạn muốn học tiếng Anh để làm gì? (chọn nhiều)</label>
+              <label>Bạn muốn học {lang} để làm gì? (chọn nhiều)</label>
               <Chips options={[...TEACHING_PURPOSES]} value={form.teaching_purposes} onChange={(v) => set("teaching_purposes", v)} />
             </div>
             <div className="field md:col-span-2">
@@ -338,13 +360,17 @@ export function OnboardingForm({
         )}
       </div>
 
-      <h2 className="mt-2 mb-4 border-t border-[#e2e8f4] pt-6 text-[clamp(20px,2.2vw,25px)] font-bold tracking-[-0.5px]">02. Nhu cầu tiếng Anh</h2>
+      <h2 className="mt-2 mb-4 border-t border-[#e2e8f4] pt-6 text-[clamp(20px,2.2vw,25px)] font-bold tracking-[-0.5px]">02. Nhu cầu học ngoại ngữ</h2>
       <div className="field">
-        <label>Bạn muốn học tiếng Anh để giao tiếp với ai? (chọn nhiều)</label>
+        <label>Bạn muốn học ngôn ngữ nào?</label>
+        <Choice name="learning_language" options={LANGUAGES} value={form.learning_language} onChange={(v) => set("learning_language", v)} />
+      </div>
+      <div className="field">
+        <label>Bạn muốn học {lang} để giao tiếp với ai? (chọn nhiều)</label>
         <Chips options={AUDIENCES} value={form.audiences} onChange={(v) => set("audiences", v)} />
       </div>
       <div className="field">
-        <label>Mục tiêu học tiếng Anh (chọn nhiều)</label>
+        <label>Mục tiêu học {lang} (chọn nhiều)</label>
         <Chips options={GOALS} value={form.goals} onChange={(v) => set("goals", v)} />
       </div>
       <div className="field">
@@ -352,7 +378,7 @@ export function OnboardingForm({
         <Choice name="self_level" options={LEVELS} value={form.self_level} onChange={(v) => set("self_level", v)} />
       </div>
       <div className="field">
-        <label>Tần suất sử dụng tiếng Anh</label>
+        <label>Tần suất sử dụng {lang}</label>
         <Choice name="frequency" options={FREQUENCIES} value={form.frequency} onChange={(v) => set("frequency", v)} />
       </div>
 

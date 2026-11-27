@@ -6,7 +6,7 @@ import { CURRICULUM_LEVEL, curriculumMeta, isModuleRef, renderLesson } from "@/d
 import { buildReviewLesson, isReviewDay, reviewSources, type ReviewSource } from "@/domain/curriculum/review";
 import { toLessonLean } from "@/domain/lesson-lean";
 import { isLightPace, lightenLesson } from "@/domain/pace";
-import { profileLabels } from "@/domain/profile";
+import { learningLanguageOf, profileLabels } from "@/domain/profile";
 import { shiftLevel } from "@/domain/profile-options";
 import type { AttemptView, LearnerProfile, Lesson, LevelId, StudyPlan, Summary } from "@/domain/types";
 import { AIError, Problem } from "@/lib/errors";
@@ -129,7 +129,7 @@ async function ensureLessonContent(user: SessionUser, target: DayTarget): Promis
     };
     if (isDemo || target.level === CURRICULUM_LEVEL) return plain;
 
-    const key = sha256(JSON.stringify(["adapt", base.id, target.level, LESSON_VERSION]));
+    const key = sha256(JSON.stringify(["adapt", base.id, target.level, learningLanguageOf(profile), LESSON_VERSION]));
     try {
       const adapted = await fromBank(key, async () => {
         if (!(await tryReserve(user.id, "lesson"))) return null;

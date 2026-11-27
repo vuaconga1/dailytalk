@@ -10,6 +10,20 @@ export type Industry = Option & { positions: Option[] };
 
 export const OTHER = "other";
 
+/** Target language of the speaking course. */
+export const LANGUAGES = [
+  { id: "en", label: "Tiếng Anh" },
+  { id: "zh", label: "Tiếng Trung" },
+] as const;
+
+export type LearningLanguageId = (typeof LANGUAGES)[number]["id"];
+export const LANGUAGE_IDS: LearningLanguageId[] = LANGUAGES.map((l) => l.id);
+
+/** Short Vietnamese name used in form labels, e.g. "tiếng Anh". */
+export function languageName(id: LearningLanguageId | string | undefined): string {
+  return (LANGUAGES.find((l) => l.id === id)?.label ?? LANGUAGES[0].label).toLowerCase();
+}
+
 /** Stable id from a Vietnamese label: "Nhân viên kho" → "nhan_vien_kho". */
 export function slugify(label: string): string {
   return label

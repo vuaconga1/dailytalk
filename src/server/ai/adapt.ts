@@ -1,10 +1,11 @@
 import "server-only";
+import { learningLanguageOf } from "@/domain/profile";
 import { LEVEL_IDS } from "@/domain/profile-options";
 import type { GoalStatus, LearnerProfile, LevelId, LevelSignal, PlanDay } from "@/domain/types";
 import { AIError } from "@/lib/errors";
 import { isDemo, isRecord, isText, learnerContext, text, type Usage } from "./config";
 import type { DayTarget } from "./lesson";
-import { SELECT_PROMPT } from "./prompts";
+import { selectPrompt } from "./prompts";
 
 export type DayChoice = DayTarget & { selectedBy: "plan" | "rule" | "openai" };
 
@@ -68,7 +69,7 @@ export async function adaptDay(
 
   try {
     const [obj, usage] = await text(
-      SELECT_PROMPT,
+      selectPrompt(learningLanguageOf(profile)),
       {
         learner: learnerContext(profile),
         working_level: level,

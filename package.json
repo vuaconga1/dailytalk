@@ -16,8 +16,11 @@
     "seed:admin": "tsx scripts/seed-admin.ts",
     "zalo:token": "tsx scripts/zalo-exchange-token.ts",
     "check:curriculum": "tsx scripts/check-curriculum.ts",
+    "check:wewin": "tsx scripts/check-wewin-dailytalk.ts",
+    "parse:wewin": "python scripts/parse-wewin-pdf.py",
     "test:perf-logic": "tsx scripts/test-perf-logic.ts",
     "audio:gen": "tsx --conditions=react-server scripts/gen-audio.ts",
+    "audio:gen:wewin": "tsx --conditions=react-server scripts/gen-wewin-audio.ts",
     "audio:to-r2": "tsx --conditions=react-server scripts/audio-to-r2.ts"
   },
   "dependencies": {

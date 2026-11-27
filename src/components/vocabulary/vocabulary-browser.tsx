@@ -208,7 +208,7 @@ export function VocabularyBrowser({ industries, industryId, positionId, groups }
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Gõ từ tiếng Anh, nghĩa, hoặc câu ví dụ"
+            placeholder="Gõ từ, nghĩa, hoặc câu ví dụ"
             className="w-full rounded-xl border-[1.5px] border-black bg-white px-4 py-3 text-sm"
           />
         </label>

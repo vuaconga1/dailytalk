@@ -1,5 +1,6 @@
 import "server-only";
 import { POS_IDS, usesFrame, type PartOfSpeech } from "@/domain/frames";
+import { learningLanguageOf } from "@/domain/profile";
 import type { LearnerProfile, Lesson, LevelId } from "@/domain/types";
 import { AIError } from "@/lib/errors";
 import { isRecord, isText, isTextList, learnerContext, text, type Usage } from "./config";
@@ -23,8 +24,9 @@ export async function generateLesson(
   target: DayTarget,
   base?: Lesson,
 ): Promise<[Omit<Lesson, "id" | "version">, Usage]> {
+  const lang = learningLanguageOf(profile);
   const [obj, usage] = await text(
-    lessonPrompt(Boolean(base)),
+    lessonPrompt(Boolean(base), lang),
     {
       target: { title: target.title, situation: target.situation, focus: target.focus, level: target.level },
       learner: learnerContext(profile),
@@ -52,20 +54,20 @@ export async function generateLesson(
   if (!isRecord(obj) || !isText(obj.title, 120) || !isText(obj.goal, 300)) throw invalid();
   const { vocabulary: vocab, frames, dialogue, roleplay: rp } = obj;
   if (!isTextList(dialogue, 8, 8, 250)) throw invalid();
-  const allLines = dialogue.join(" ").toLowerCase();
+  const allLines = dialogue.join(" ");
+  const allLinesLower = allLines.toLowerCase();
   const learnerLines = dialogue.filter((_, i) => i % 2 === 1);
   if (
     !Array.isArray(vocab) ||
     vocab.length !== 5 ||
-    vocab.some(
-      (v) =>
-        !isRecord(v) ||
-        !isText(v.word, 60) ||
-        !allLines.includes(v.word.trim().toLowerCase()) ||
-        !isText(v.ipa, 80) ||
-        !POS_IDS.includes(v.pos as PartOfSpeech) ||
-        !isText(v.meaning, 120),
-    ) ||
+    vocab.some((v) => {
+      if (!isRecord(v) || !isText(v.word, 60) || !isText(v.ipa, 80) || !POS_IDS.includes(v.pos as PartOfSpeech) || !isText(v.meaning, 120)) {
+        return true;
+      }
+      const word = v.word.trim();
+      const hit = lang === "zh" ? allLines.includes(word) : allLinesLower.includes(word.toLowerCase());
+      return !hit;
+    }) ||
     !Array.isArray(frames) ||
     frames.length !== 4 ||
     frames.some(
@@ -93,7 +95,7 @@ export async function generateLesson(
       goal: obj.goal.trim(),
       vocabulary: (vocab as Record<string, string>[]).map((v) => {
         const word = v.word.trim();
-        const example = lines.find((l) => l.toLowerCase().includes(word.toLowerCase()));
+        const example = lines.find((l) => (lang === "zh" ? l.includes(word) : l.toLowerCase().includes(word.toLowerCase())));
         return {
           word,
           ipa: v.ipa.trim().replace(/^\/|\/$/g, ""),

@@ -123,6 +123,31 @@ export async function createSession(userId: string, maxAgeSec = SESSION_MAX_AGE_
   });
 }
 
+/**
+ * Hub embed SSO: force a new session (take over device) without 409 conflict.
+ * Used only by /api/hub/embed-sso-consume after token verify.
+ */
+export async function createHubSsoSession(
+  userId: string,
+  maxAgeSec = SESSION_MAX_AGE_SEC,
+): Promise<void> {
+  const ip = await requestIp();
+  const now = new Date();
+  const sid = randomBytes(16).toString("base64url");
+  await prisma.user.update({
+    where: { id: userId },
+    data: { sessionId: sid, sessionIp: ip, sessionSeenAt: now },
+  });
+  const jar = await cookies();
+  jar.set(COOKIE_NAME, encodeSession({ uid: userId, sid }, maxAgeSec), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: maxAgeSec,
+  });
+}
+
 export async function destroySession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(COOKIE_NAME)?.value;

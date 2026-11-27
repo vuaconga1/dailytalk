@@ -8,13 +8,17 @@ import {
   INDUSTRIES,
   isTeachingPosition,
   labelOf,
+  LANGUAGE_IDS,
+  languageName,
   LEVEL_IDS,
+  LANGUAGES,
   MAX_DURATION_MONTHS,
   OTHER,
   TEACHING_PURPOSES,
   type FrequencyId,
   type GenderId,
   type GradeLevelId,
+  type LearningLanguageId,
   type LevelId,
   type TeachingPurposeId,
 } from "@/domain/profile-options";
@@ -61,6 +65,10 @@ export function readProfileInput(body: Record<string, unknown>): ProfileInput {
   const positionOther = position === OTHER ? str(body, "position_other", OTHER_MAX) : "";
   if (position === OTHER && !positionOther) throw new Problem("Hãy nhập vị trí của bạn.");
 
+  const learningLanguage = str(body, "learning_language", 10) as LearningLanguageId;
+  if (!LANGUAGE_IDS.includes(learningLanguage)) throw new Problem("Hãy chọn ngôn ngữ bạn muốn học.");
+  const lang = languageName(learningLanguage);
+
   let gradeLevel: GradeLevelId | undefined;
   let teachingPurposes: TeachingPurposeId[] | undefined;
   if (isTeachingPosition(industry, position)) {
@@ -70,7 +78,7 @@ export function readProfileInput(body: Record<string, unknown>): ProfileInput {
     const purposeIds = new Set(TEACHING_PURPOSES.map((item) => item.id));
     const raw = body.teaching_purposes;
     if (!Array.isArray(raw) || !raw.length || raw.some((item) => typeof item !== "string" || !purposeIds.has(item as TeachingPurposeId))) {
-      throw new Problem("Hãy chọn ít nhất một mục đích học tiếng Anh.");
+      throw new Problem(`Hãy chọn ít nhất một mục đích học ${lang}.`);
     }
     teachingPurposes = [...new Set(raw as TeachingPurposeId[])];
   }
@@ -78,7 +86,7 @@ export function readProfileInput(body: Record<string, unknown>): ProfileInput {
   const selfLevel = str(body, "self_level", 20) as LevelId;
   if (!LEVEL_IDS.includes(selfLevel)) throw new Problem("Hãy chọn trình độ hiện tại.");
   const frequency = str(body, "frequency", 20) as FrequencyId;
-  if (!FREQUENCIES.some((f) => f.id === frequency)) throw new Problem("Hãy chọn tần suất sử dụng tiếng Anh.");
+  if (!FREQUENCIES.some((f) => f.id === frequency)) throw new Problem(`Hãy chọn tần suất sử dụng ${lang}.`);
 
   const duration = Number(str(body, "duration_months", 2));
   if (!Number.isInteger(duration) || duration < 1 || duration > MAX_DURATION_MONTHS) throw new Problem("Hãy chọn thời gian học mong muốn.");
@@ -100,7 +108,8 @@ export function readProfileInput(body: Record<string, unknown>): ProfileInput {
     position,
     position_other: positionOther,
     audiences: ids(body, "audiences", new Set(AUDIENCES.map((a) => a.id)), "đối tượng giao tiếp"),
-    goals: ids(body, "goals", new Set(GOALS.map((g) => g.id)), "mục tiêu học tiếng Anh"),
+    goals: ids(body, "goals", new Set(GOALS.map((g) => g.id)), `mục tiêu học ${lang}`),
+    learning_language: learningLanguage,
     ...(gradeLevel && teachingPurposes ? { grade_level: gradeLevel, teaching_purposes: teachingPurposes } : {}),
     self_level: selfLevel,
     frequency,
@@ -110,6 +119,14 @@ export function readProfileInput(body: Record<string, unknown>): ProfileInput {
     reminders: body.reminders === true,
   };
 }
+
+/** Profiles without the field (pre-Chinese) are English learners. */
+export function learningLanguageOf(profile: Pick<LearnerProfile, "learning_language"> | null | undefined): LearningLanguageId {
+  const id = profile?.learning_language;
+  return id && LANGUAGE_IDS.includes(id) ? id : "en";
+}
+
+export { LANGUAGES };
 
 /** Human-readable labels; "Khác" resolves to the learner's own text. */
 export function profileLabels(

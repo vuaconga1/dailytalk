@@ -18,12 +18,32 @@ export interface UseKaraokeProps {
   serverAudio: boolean;
   /** Direct R2 URL per line; null falls back to `/api/audio`. */
   lineUrls?: (string | null)[];
+  /** Override clip URL (e.g. WeWIN `/api/audio/wewin?...`). */
+  lineAudioUrl?: (line: number) => string;
+  /** Preferred browser TTS gender per line (WeWIN dual speakers). */
+  lineGender?: (line: number) => "female" | "male" | undefined;
+  /**
+   * When false, never use SpeechSynthesis — only cached/server MP3 clips
+   * (WeWIN DailyTalk fixed voices).
+   */
+  allowBrowserTts?: boolean;
   rate: number;
   media: ReturnType<typeof useMedia>;
   onError?: (message: string) => void;
 }
 
-export function useKaraoke({ lessonId, lines, serverAudio, lineUrls, rate, media, onError }: UseKaraokeProps) {
+export function useKaraoke({
+  lessonId,
+  lines,
+  serverAudio,
+  lineUrls,
+  lineAudioUrl,
+  lineGender,
+  allowBrowserTts = true,
+  rate,
+  media,
+  onError,
+}: UseKaraokeProps) {
   const [lineIndex, setLineIndex] = useState(-1);
   const [wordIndex, setWordIndex] = useState(-1);
   const [playing, setPlaying] = useState(false);
@@ -66,7 +86,11 @@ export function useKaraoke({ lessonId, lines, serverAudio, lineUrls, rate, media
       if (tokens.length === 0) return true;
 
       if (!serverAudio) {
-        // SpeechSynthesis path (no cached clips)
+        if (!allowBrowserTts) {
+          onError?.("Chưa có audio cố định. Bật OpenAI TTS (OPENAI_TTS_MODEL) hoặc Kokoro (TTS_BASE_URL).");
+          return false;
+        }
+        // SpeechSynthesis path (no cached clips) — lesson shadowing fallback only
         const charOffset = fromWordIdx > 0 && fromWordIdx < tokens.length ? tokens[fromWordIdx].start : 0;
         const spokenText = text.slice(charOffset);
         const estimatedSec = estimateSentenceSeconds(spokenText, 150) / Math.max(0.1, rateRef.current);
@@ -78,6 +102,7 @@ export function useKaraoke({ lessonId, lines, serverAudio, lineUrls, rate, media
 
         try {
           await media.speakTracked(spokenText, rateRef.current, {
+            gender: lineGender?.(targetLine),
             onStart: () => {
               startTime = performance.now();
               const loop = () => {
@@ -110,11 +135,14 @@ export function useKaraoke({ lessonId, lines, serverAudio, lineUrls, rate, media
         return true;
       }
 
-      // MP3 audio path
+      // Fixed MP3 path (server TTS cache) — independent of browser voices
       currentTimingsRef.current = [];
       currentAudioRef.current = null;
       onError?.("Đang chuẩn bị audio…");
-      const url = lineUrls?.[targetLine] ?? `/api/audio?lesson=${encodeURIComponent(lessonId)}&line=${targetLine}`;
+      const url =
+        lineUrls?.[targetLine] ??
+        lineAudioUrl?.(targetLine) ??
+        `/api/audio?lesson=${encodeURIComponent(lessonId)}&line=${targetLine}`;
       let seeked = false;
       let completedNaturally = false;
 
@@ -164,7 +192,7 @@ export function useKaraoke({ lessonId, lines, serverAudio, lineUrls, rate, media
 
       return true;
     },
-    [serverAudio, lessonId, lineUrls, lines, media, onError],
+    [serverAudio, allowBrowserTts, lessonId, lineUrls, lineAudioUrl, lineGender, lines, media, onError],
   );
 
   const playLine = useCallback(

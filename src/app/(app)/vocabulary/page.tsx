@@ -1,4 +1,5 @@
 import { VocabularyBrowser } from "@/components/vocabulary/vocabulary-browser";
+import { learningLanguageOf } from "@/domain/profile";
 import { vocabularyGroups, vocabularyIndex } from "@/server/learning/vocabulary";
 import { requirePlan } from "@/server/http/page-guards";
 
@@ -7,7 +8,7 @@ type Props = { searchParams: Promise<{ industry?: string; position?: string }> }
 export default async function VocabularyPage({ searchParams }: Props) {
   const user = await requirePlan();
   const params = await searchParams;
-  const index = await vocabularyIndex();
+  const index = await vocabularyIndex(learningLanguageOf(user.profile));
   const requestedIndustry = index.find((item) => item.id === params.industry);
   const profileIndustry = index.find((item) => item.id === user.profile.industry);
   const industry = requestedIndustry ?? profileIndustry ?? index[0];

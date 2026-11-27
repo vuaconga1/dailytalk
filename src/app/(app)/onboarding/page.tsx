@@ -31,6 +31,7 @@ export default async function OnboardingPage() {
         position_other: p.position_other,
         audiences: p.audiences,
         goals: p.goals,
+        learning_language: p.learning_language ?? "en",
         grade_level: p.grade_level ?? "",
         teaching_purposes: p.teaching_purposes ?? [],
         self_level: p.self_level,
