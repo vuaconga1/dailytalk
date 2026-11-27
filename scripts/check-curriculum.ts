@@ -4,7 +4,7 @@
  *   npm run check:curriculum
  *   npm run check:curriculum -- --cluster sales     (one cluster only)
  */
-import { buildPlan, coverage, isModuleRef, loadAllClusters, loadCluster, renderLesson } from "../src/domain/curriculum";
+import { buildPlan, coverage, isModuleRef, loadAllClusters, loadCluster, renderLesson, ZH_CLUSTERS } from "../src/domain/curriculum";
 import { readProfileInput } from "../src/domain/profile";
 import { INDUSTRY_MEMBERS } from "../src/domain/curriculum/members";
 import { buildReviewLesson, REVIEW_DAYS, reviewSources } from "../src/domain/curriculum/review";
@@ -110,22 +110,70 @@ async function main() {
     if (TRAVEL_DAYS.length !== 2 || INTERVIEW_DAYS.length !== 2) err("modules", "travel and interview need 2 days each");
   }
 
-  // Mandarin office track: same situations as English, Chinese learnable content.
-  if (!only || only === "office") {
-    const officeEn = await loadCluster("office", "en");
-    const officeZh = await loadCluster("office", "zh");
-    if (officeZh.days.length !== 30) err("office-zh", `has ${officeZh.days.length} days, needs 30`);
-    officeZh.days.forEach((d, i) => checkDay(`office-zh day ${i + 1}`, d, true, "zh"));
-    checkNewWords("office-zh", officeZh.days);
-    officeEn.days.forEach((enDay, i) => {
-      const zhDay = officeZh.days[i];
+  // Mandarin tracks: same situations as English, Chinese learnable content.
+  const zhIds = [...ZH_CLUSTERS].filter((id) => !only || only === id);
+  for (const id of zhIds) {
+    const en = await loadCluster(id, "en");
+    const zh = await loadCluster(id, "zh");
+    if (zh.days.length !== 30) err(`${id}-zh`, `has ${zh.days.length} days, needs 30`);
+    zh.days.forEach((d, i) => checkDay(`${id}-zh day ${i + 1}`, d, true, "zh"));
+    checkNewWords(`${id}-zh`, zh.days);
+    en.days.forEach((enDay, i) => {
+      const zhDay = zh.days[i];
       if (!zhDay) return;
-      if (zhDay.situation !== enDay.situation) err(`office-zh day ${i + 1}`, "situation must match English office day");
-      if (zhDay.focus !== enDay.focus) err(`office-zh day ${i + 1}`, "focus must match English office day");
-      if (zhDay.goal !== enDay.goal) err(`office-zh day ${i + 1}`, "goal must match English office day");
-      if (zhDay.skill !== enDay.skill) err(`office-zh day ${i + 1}`, "skill must match English office day");
-      if (JSON.stringify(zhDay.with) !== JSON.stringify(enDay.with)) err(`office-zh day ${i + 1}`, "with must match English office day");
+      if (zhDay.situation !== enDay.situation) err(`${id}-zh day ${i + 1}`, "situation must match English day");
+      if (zhDay.focus !== enDay.focus) err(`${id}-zh day ${i + 1}`, "focus must match English day");
+      if (zhDay.goal !== enDay.goal) err(`${id}-zh day ${i + 1}`, "goal must match English day");
+      if (zhDay.skill !== enDay.skill) err(`${id}-zh day ${i + 1}`, "skill must match English day");
+      if (JSON.stringify(zhDay.with) !== JSON.stringify(enDay.with)) err(`${id}-zh day ${i + 1}`, "with must match English day");
     });
+    if (zh.tracks) {
+      for (const track of Object.values(zh.tracks)) {
+        const where = `${id}-zh/${track.grade}`;
+        if (track.days.length !== 30) err(where, `has ${track.days.length} days, needs 30`);
+        track.days.forEach((d, i) => checkDay(`${where} day ${i + 1}`, d, true, "zh"));
+        const packs = Object.values(track.packs);
+        const packDays = packs.flatMap((pack) => Object.values(pack).filter((lesson) => lesson != null));
+        for (const pack of packs) {
+          for (const [n, lesson] of Object.entries(pack)) {
+            if (lesson) checkDay(`${where} pack ${n}`, lesson, true, "zh");
+          }
+        }
+        checkNewWords(where, [...track.days, ...packDays]);
+        const enTrack = en.tracks?.[track.grade];
+        if (enTrack) {
+          enTrack.days.forEach((enDay, i) => {
+            const zhDay = track.days[i];
+            if (!zhDay) return;
+            if (zhDay.situation !== enDay.situation) err(`${where} day ${i + 1}`, "situation must match English track day");
+            if (zhDay.focus !== enDay.focus) err(`${where} day ${i + 1}`, "focus must match English track day");
+            if (zhDay.goal !== enDay.goal) err(`${where} day ${i + 1}`, "goal must match English track day");
+            if (zhDay.skill !== enDay.skill) err(`${where} day ${i + 1}`, "skill must match English track day");
+            if (JSON.stringify(zhDay.with) !== JSON.stringify(enDay.with)) err(`${where} day ${i + 1}`, "with must match English track day");
+          });
+        }
+      }
+    }
+    if (zh.studentSlots) {
+      const blob = JSON.stringify(zh.days);
+      for (const [n, lesson] of Object.entries(zh.studentSlots)) {
+        if (!lesson) continue;
+        checkDay(`${id}-zh student slot ${n}`, lesson, true, "zh");
+        for (const [word] of lesson.words) {
+          if (blob.includes(word)) err(`${id}-zh student slot ${n}`, `word "${word}" already appears in the base 30`);
+        }
+        const enLesson = en.studentSlots?.[Number(n)];
+        if (enLesson) {
+          if (lesson.situation !== enLesson.situation) err(`${id}-zh student slot ${n}`, "situation must match English slot");
+          if (lesson.focus !== enLesson.focus) err(`${id}-zh student slot ${n}`, "focus must match English slot");
+          if (lesson.goal !== enLesson.goal) err(`${id}-zh student slot ${n}`, "goal must match English slot");
+          if (lesson.skill !== enLesson.skill) err(`${id}-zh student slot ${n}`, "skill must match English slot");
+          if (JSON.stringify(lesson.with) !== JSON.stringify(enLesson.with)) err(`${id}-zh student slot ${n}`, "with must match English slot");
+        }
+      }
+    }
+  }
+  if (!only) {
     const { TRAVEL_DAYS_ZH, INTERVIEW_DAYS_ZH } = await import("../src/data/curriculum/zh/modules");
     [...TRAVEL_DAYS_ZH, ...INTERVIEW_DAYS_ZH].forEach((d, i) => checkDay(`module-zh ${i}`, d, false, "zh"));
     checkNewWords("modules-zh", [...TRAVEL_DAYS_ZH, ...INTERVIEW_DAYS_ZH]);
@@ -146,10 +194,11 @@ async function main() {
       if (label !== "(fallback)" && !labels.get(industry)?.has(slugify(label)))
         err("members", `${industry}: "${label}" is not in profile-options`);
       const clusterVars = (await loadCluster(member.cluster)).vars;
-      for (const key of Object.keys(member.vars ?? {})) {
+      for (const key of Object.keys({ ...(member.vars ?? {}), ...(member.varsZh ?? {}) })) {
         if (!(key in clusterVars))
           err("members", `${industry}/${label}: var {${key}} not defined in cluster ${member.cluster}`);
       }
+      if (!member.jobZh?.trim()) err("members", `${industry}/${label}: missing jobZh`);
     }
   }
   for (const { industry, position, label } of coverage()) {

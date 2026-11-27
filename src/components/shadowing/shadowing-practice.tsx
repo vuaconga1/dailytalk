@@ -12,6 +12,7 @@ import {
   type PublicShadowingExercise,
   type ShadowingAttemptResult,
   type ShadowingCatalogItem,
+  type ShadowingLanguage,
 } from "@/domain/shadowing/types";
 import { CAPTURE_MESSAGES, CaptureError, captureSupported, speechProvider, startCapture, type Capture, type SpeechErrorCode } from "./capture";
 import { ShadowingCatalog } from "./shadowing-catalog";
@@ -44,9 +45,17 @@ function extension(mime: string): string {
   return mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
 }
 
-export function ShadowingPractice({ exercise, catalog }: { exercise: PublicShadowingExercise; catalog: ShadowingCatalogItem[] }) {
+export function ShadowingPractice({
+  exercise,
+  catalog,
+  firstSlugs,
+}: {
+  exercise: PublicShadowingExercise;
+  catalog: ShadowingCatalogItem[];
+  firstSlugs: Record<ShadowingLanguage, string | null>;
+}) {
   const lines = useMemo(() => transcriptLines(exercise.transcript), [exercise.transcript]);
-  const totalWords = useMemo(() => wordCount(spokenText(exercise.transcript)), [exercise.transcript]);
+  const totalWords = useMemo(() => wordCount(spokenText(exercise.transcript), exercise.language), [exercise.transcript, exercise.language]);
   const player = useYoutubePlayer(exercise.youtubeId);
   const duration = player.duration || exercise.durationSec || 0;
   const cues = useMemo(() => exercise.cues ?? estimateCues(exercise.transcript, duration), [exercise.cues, exercise.transcript, duration]);
@@ -193,6 +202,7 @@ export function ShadowingPractice({ exercise, catalog }: { exercise: PublicShado
     const token = ++tokenRef.current;
     try {
       const capture = await startCapture({
+        lang: exercise.language === "zh" ? "zh-CN" : "en-US",
         maxSec,
         onText: setLiveText,
         onTick: setElapsedMs,
@@ -228,14 +238,14 @@ export function ShadowingPractice({ exercise, catalog }: { exercise: PublicShado
     const heard = await capture.stop();
     if (token !== tokenRef.current) return;
     const sentence = lines[i]?.text ?? "";
-    const text = (pickClosestAlternatives(sentence, heard.segments) ?? heard.text).trim();
+    const text = (pickClosestAlternatives(sentence, heard.segments, exercise.language) ?? heard.text).trim();
     if (!text) {
       go("idle");
       stopAuto();
       setNotice("Chưa phát hiện giọng nói rõ ràng. Hãy nói to, rõ hơn rồi thử lại.");
       return;
     }
-    const grade = gradeText(sentence, text);
+    const grade = gradeText(sentence, text, exercise.language);
     const url = trackUrl(heard.blob);
     revokeUrl(results[i]?.url);
     setResults((r) => ({ ...r, [i]: { grade, url } }));
@@ -405,7 +415,7 @@ export function ShadowingPractice({ exercise, catalog }: { exercise: PublicShado
 
   return (
     <div className="grid gap-5 pb-32 xl:grid-cols-[230px_minmax(0,1fr)] lg:pb-0">
-      <ShadowingCatalog items={catalog} current={exercise.slug} />
+      <ShadowingCatalog items={catalog} current={exercise.slug} language={exercise.language} firstSlugs={firstSlugs} />
 
       <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)] xl:grid-cols-[minmax(0,1.4fr)_minmax(340px,1fr)]">
         <div className="flex min-w-0 flex-col gap-5">
@@ -515,7 +525,7 @@ export function ShadowingPractice({ exercise, catalog }: { exercise: PublicShado
                     {take.url && <audio controls src={take.url} className="h-9 w-full" />}
                     <div>
                       <div className="mb-1.5 text-[11px] font-bold tracking-wider text-black uppercase">
-                        Văn bản hệ thống nghe được · {wordCount(take.text)} từ
+                        Văn bản hệ thống nghe được · {wordCount(take.text, exercise.language)} từ
                       </div>
                       <p className="max-h-[220px] overflow-y-auto rounded-xl border-[1.5px] border-black bg-navy-soft/40 p-3 text-sm break-words text-ink">
                         {take.text || "—"}
@@ -562,6 +572,7 @@ export function ShadowingPractice({ exercise, catalog }: { exercise: PublicShado
         <div className="min-w-0">
           <div className="lg:sticky lg:top-20">
             <TranscriptPanel
+              language={exercise.language}
               lines={lines}
               cues={cues}
               annotations={exercise.annotations}

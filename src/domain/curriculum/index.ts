@@ -28,7 +28,24 @@ export const CURRICULUM_LEVEL: LevelId = "elementary";
 const CURRICULUM_VERSION = 2;
 
 /** Clusters with a full Mandarin curriculum (same situations as English). */
-export const ZH_CLUSTERS = new Set<ClusterId>(["office"]);
+export const ZH_CLUSTERS = new Set<ClusterId>([
+  "sales",
+  "support",
+  "office",
+  "finance_legal",
+  "creative",
+  "tech",
+  "engineering",
+  "logistics",
+  "hospitality",
+  "healthcare",
+  "education",
+  "literature",
+  "math",
+  "research",
+  "operations",
+  "household",
+]);
 
 /** Labels without loading 30-day blobs — used by bank metadata. */
 export const CLUSTER_LABELS: Record<ClusterId, string> = {
@@ -70,7 +87,22 @@ const CLUSTER_LOADERS: Record<ClusterId, () => Promise<Cluster>> = {
 };
 
 const ZH_CLUSTER_LOADERS: Partial<Record<ClusterId, () => Promise<Cluster>>> = {
+  sales: () => import("@/data/curriculum/zh/sales").then((m) => m.salesZh),
+  support: () => import("@/data/curriculum/zh/support").then((m) => m.supportZh),
   office: () => import("@/data/curriculum/zh/office").then((m) => m.officeZh),
+  finance_legal: () => import("@/data/curriculum/zh/finance_legal").then((m) => m.finance_legalZh),
+  creative: () => import("@/data/curriculum/zh/creative").then((m) => m.creativeZh),
+  tech: () => import("@/data/curriculum/zh/tech").then((m) => m.techZh),
+  engineering: () => import("@/data/curriculum/zh/engineering").then((m) => m.engineeringZh),
+  logistics: () => import("@/data/curriculum/zh/logistics").then((m) => m.logisticsZh),
+  hospitality: () => import("@/data/curriculum/zh/hospitality").then((m) => m.hospitalityZh),
+  healthcare: () => import("@/data/curriculum/zh/healthcare").then((m) => m.healthcareZh),
+  education: () => import("@/data/curriculum/zh/education").then((m) => m.educationZh),
+  literature: () => import("@/data/curriculum/zh/literature").then((m) => m.literatureZh),
+  math: () => import("@/data/curriculum/zh/math").then((m) => m.mathZh),
+  research: () => import("@/data/curriculum/zh/research").then((m) => m.researchZh),
+  operations: () => import("@/data/curriculum/zh/operations").then((m) => m.operationsZh),
+  household: () => import("@/data/curriculum/zh/household").then((m) => m.householdZh),
 };
 
 const clusterCache = new Map<string, Promise<Cluster>>();
@@ -209,10 +241,14 @@ type Context = {
   modules: Record<string, CurriculumDay[]>;
 };
 
-function mergeVars(clusterVars: Record<string, string>, memberVars: Record<string, string> | undefined, language: LearningLanguageId) {
-  if (language !== "zh") return { ...clusterVars, ...(memberVars ?? {}) };
-  const out = { ...clusterVars };
-  for (const [key, value] of Object.entries(memberVars ?? {})) {
+function mergeVars(
+  clusterVars: Record<string, string>,
+  member: Pick<Member, "vars" | "varsZh">,
+  language: LearningLanguageId,
+) {
+  if (language !== "zh") return { ...clusterVars, ...(member.vars ?? {}) };
+  const out = { ...clusterVars, ...(member.varsZh ?? {}) };
+  for (const [key, value] of Object.entries(member.vars ?? {})) {
     // Keep Mandarin overrides only; English member vars would break Chinese dialogues.
     if (/[\u3400-\u9fff]/.test(value)) out[key] = value;
   }
@@ -244,7 +280,7 @@ async function contextOf(profile: LearnerProfile): Promise<Context> {
 function varsFor(ctx: Context, audience: Audience | null): Record<string, string> {
   const job = ctx.language === "zh" ? (ctx.member.jobZh ?? ctx.member.job) : ctx.member.job;
   const vars: Record<string, string> = {
-    ...mergeVars(ctx.cluster.vars, ctx.member.vars, ctx.language),
+    ...mergeVars(ctx.cluster.vars, ctx.member, ctx.language),
     job,
     job_vi: ctx.jobVi,
   };

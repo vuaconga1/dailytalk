@@ -1,17 +1,19 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { can } from "@/domain/access";
-import { buildCues, validateCues, type CaptionWord } from "@/domain/shadowing/cues";
+import { buildCues, validateCues, type CaptionWord, type StoredCues } from "@/domain/shadowing/cues";
 import { gradeShadowing, pickClosestAlternatives, type ErrorSummary, type WordResult } from "@/domain/shadowing/scoring";
 import { transcriptLines } from "@/domain/shadowing/transcript";
 import {
   matchAnnotations,
   MAX_RECOGNIZED_CHARS,
+  normalizeShadowingLanguage,
   RECORDING_TTL_DAYS,
   type PublicShadowingExercise,
   type ShadowingAttemptResult,
   type ShadowingCatalogItem,
   type ShadowingHistoryItem,
+  type ShadowingLanguage,
   type StoredAnnotations,
 } from "@/domain/shadowing/types";
 import { Prisma, type ShadowingAttempt, type ShadowingExercise } from "@/generated/prisma/client";
@@ -20,6 +22,7 @@ import type { SessionUser } from "@/server/auth";
 import { prisma } from "@/server/db";
 import { deletePrivateObject, getPrivateObject, putPrivateObject, r2Enabled } from "@/server/integrations/r2";
 import { sentenceIpa } from "./ipa";
+import { sentencePinyin } from "./pinyin";
 
 const RECORDING_PREFIX = "private/shadowing-recordings/";
 const TTL_MS = RECORDING_TTL_DAYS * 24 * 60 * 60 * 1000;
@@ -58,13 +61,22 @@ export function captionWordsOf(raw: unknown): CaptionWord[] {
   return Array.isArray(raw) ? (raw as CaptionWord[]) : [];
 }
 
-/** Timing and IPA derived from the transcript; recomputed whenever transcript or captions change. */
-export function deriveContent(transcript: string, captionWords: CaptionWord[], youtubeId: string) {
+/** Timing and IPA/Pinyin derived from the transcript; recomputed whenever transcript or captions change. */
+export function deriveContent(
+  transcript: string,
+  captionWords: CaptionWord[],
+  youtubeId: string,
+  language: ShadowingLanguage = "en",
+  aligner: StoredCues["aligner"] = "youtube-captions",
+) {
   const lines = transcriptLines(transcript);
-  const cues = buildCues(transcript, captionWords, youtubeId);
+  const cues = buildCues(transcript, captionWords, youtubeId, aligner);
   const annotations: StoredAnnotations = {
     version: 1,
-    lines: lines.map((l) => ({ text: l.text, ipa: sentenceIpa(l.text) || null })),
+    lines: lines.map((l) => ({
+      text: l.text,
+      ipa: (language === "zh" ? sentencePinyin(l.text) : sentenceIpa(l.text)) || null,
+    })),
   };
   return {
     lineCount: lines.length,
@@ -91,12 +103,13 @@ export async function backfillMissingLineCounts(): Promise<void> {
   );
 }
 
-export async function listCatalog(): Promise<ShadowingCatalogItem[]> {
-  return prisma.shadowingExercise.findMany({
-    where: { status: "PUBLISHED" },
+export async function listCatalog(language?: ShadowingLanguage): Promise<ShadowingCatalogItem[]> {
+  const rows = await prisma.shadowingExercise.findMany({
+    where: { status: "PUBLISHED", ...(language ? { language } : {}) },
     orderBy: [{ order: "asc" }, { createdAt: "asc" }],
-    select: { slug: true, title: true, level: true, youtubeId: true },
+    select: { slug: true, title: true, level: true, youtubeId: true, language: true },
   });
+  return rows.map((r) => ({ ...r, language: normalizeShadowingLanguage(r.language) }));
 }
 
 export function toPublicExercise(row: ShadowingExercise): PublicShadowingExercise {
@@ -107,6 +120,7 @@ export function toPublicExercise(row: ShadowingExercise): PublicShadowingExercis
     level: row.level,
     instructions: row.instructions,
     youtubeId: row.youtubeId,
+    language: normalizeShadowingLanguage(row.language),
     durationSec: row.durationSec,
     maxRecordSeconds: row.maxRecordSeconds,
     transcript: row.transcript,
@@ -142,9 +156,12 @@ type Submission = {
 
 /** Grades again on the server (client scores are never trusted) and stores the attempt + recording. */
 export async function submitAttempt(s: Submission): Promise<ShadowingAttemptResult> {
-  const recognized = (pickClosestAlternatives(s.exercise.transcript, s.alternatives) ?? s.recognizedText).trim().slice(0, MAX_RECOGNIZED_CHARS);
+  const language = normalizeShadowingLanguage(s.exercise.language);
+  const recognized = (pickClosestAlternatives(s.exercise.transcript, s.alternatives, language) ?? s.recognizedText)
+    .trim()
+    .slice(0, MAX_RECOGNIZED_CHARS);
   if (!recognized) throw new Problem("Hệ thống chưa nghe được giọng nói. Hãy ghi âm lại.", 422);
-  const grade = gradeShadowing(s.exercise.transcript, recognized);
+  const grade = gradeShadowing(s.exercise.transcript, recognized, language);
 
   let r2Key: string | null = null;
   if (s.recording && r2Enabled()) {

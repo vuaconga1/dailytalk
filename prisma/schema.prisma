@@ -348,6 +348,8 @@ model ShadowingExercise {
   instructions     String?
   youtubeId        String
   durationSec      Int?
+  /// "en" | "zh" — catalog tab + STT/pinyin branching
+  language         String          @default("en")
   /// Model text; sentences are split by src/domain/shadowing/transcript.ts. Editable by staff.
   transcript       String
   /// Cached transcriptLines(transcript).length for lean admin lists; null until written/backfilled.
@@ -370,6 +372,7 @@ model ShadowingExercise {
   attempts ShadowingAttempt[]
 
   @@index([status, order])
+  @@index([status, language, order])
 }
 
 /// One submitted "Đọc cả bài" recording, graded on the server.

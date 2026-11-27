@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiForm } from "@/components/admin/api-form";
 import { transcriptLines } from "@/domain/shadowing/transcript";
-import { STATUS_LABELS } from "@/domain/shadowing/types";
+import { normalizeShadowingLanguage, SHADOWING_LANGUAGE_LABELS, SHADOWING_LANGUAGES, STATUS_LABELS } from "@/domain/shadowing/types";
 import { formatVnDateTime } from "@/lib/time";
 import { prisma } from "@/server/db";
 import { requireStaff } from "@/server/http/page-guards";
@@ -18,6 +18,8 @@ export default async function ShadowingEditPage({ params }: { params: Promise<{ 
   const row = await prisma.shadowingExercise.findUnique({ where: { id } });
   if (!row) notFound();
   const exercise = toPublicExercise(row);
+  const lang = normalizeShadowingLanguage(row.language);
+  const phoneticLabel = lang === "zh" ? "Pinyin" : "IPA";
   const lines = transcriptLines(row.transcript);
   const attempts = await prisma.shadowingAttempt.findMany({
     where: { exerciseId: row.id },
@@ -47,7 +49,8 @@ export default async function ShadowingEditPage({ params }: { params: Promise<{ 
         <a href={`https://www.youtube.com/watch?v=${row.youtubeId}`} target="_blank" rel="noreferrer" className="text-teal hover:underline">
           youtube.com/watch?v={row.youtubeId}
         </a>{" "}
-        · {STATUS_LABELS[row.status]} · trang học viên: <code>/shadowing/{row.slug}</code> · phụ đề: {row.captionSource ?? "chưa có"}
+        · {SHADOWING_LANGUAGE_LABELS[lang]} · {STATUS_LABELS[row.status]} · trang học viên: <code>/shadowing/{row.slug}?lang={lang}</code> · phụ đề:{" "}
+        {row.captionSource ?? "chưa có"}
       </p>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(340px,1fr)]">
@@ -62,6 +65,16 @@ export default async function ShadowingEditPage({ params }: { params: Promise<{ 
               <div className="field">
                 <label htmlFor="slug">Đường dẫn (slug)</label>
                 <input id="slug" name="slug" maxLength={64} defaultValue={row.slug} />
+              </div>
+              <div className="field">
+                <label htmlFor="language">Ngôn ngữ</label>
+                <select id="language" name="language" defaultValue={lang}>
+                  {SHADOWING_LANGUAGES.map((l) => (
+                    <option key={l} value={l}>
+                      {SHADOWING_LANGUAGE_LABELS[l]} ({l.toUpperCase()})
+                    </option>
+                  ))}
+                </select>
               </div>
               <div className="field">
                 <label htmlFor="level">Trình độ</label>
@@ -94,7 +107,7 @@ export default async function ShadowingEditPage({ params }: { params: Promise<{ 
               <label htmlFor="transcript">Transcript — mỗi câu một dòng ({lines.length} câu)</label>
               <textarea id="transcript" name="transcript" rows={18} required defaultValue={row.transcript} className="font-mono !text-[13px]" />
               <small className="text-muted">
-                Sửa chính tả, dấu câu hoặc gộp/tách câu thoải mái: mốc thời gian được căn lại theo phụ đề YouTube và IPA được tạo lại khi lưu.
+                Sửa chính tả, dấu câu hoặc gộp/tách câu thoải mái: mốc thời gian được căn lại theo phụ đề và {phoneticLabel} được tạo lại khi lưu.
                 Có thể thêm nhãn người nói ở đầu dòng, VD <code>Joey: ...</code>.
               </small>
             </div>
@@ -143,10 +156,10 @@ export default async function ShadowingEditPage({ params }: { params: Promise<{ 
 
       <article className="card mt-6 overflow-x-auto !p-0">
         <div className="px-6 pt-5 pb-3">
-          <h3 className="text-lg font-bold">Mốc thời gian & IPA</h3>
+          <h3 className="text-lg font-bold">Mốc thời gian & {phoneticLabel}</h3>
           <p className="text-xs text-muted">
             {exercise.cues
-              ? "Căn theo phụ đề YouTube."
+              ? "Căn theo mốc phụ đề/audio đã lưu."
               : "Chưa căn được theo phụ đề — trang học viên sẽ ước lượng theo độ dài câu (có thể lệch vài giây)."}
           </p>
         </div>
@@ -155,7 +168,7 @@ export default async function ShadowingEditPage({ params }: { params: Promise<{ 
             <tr>
               <th>#</th>
               <th>Thời gian</th>
-              <th>Câu / IPA</th>
+              <th>Câu / {phoneticLabel}</th>
             </tr>
           </thead>
           <tbody>

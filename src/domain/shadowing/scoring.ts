@@ -2,7 +2,8 @@
  * Content-match scoring without AI: word-level Levenshtein alignment between the model text and
  * what the browser recognizer heard. The score is WER-based, not a pronunciation score.
  */
-import { spokenText } from "./transcript";
+import { displayWords, HAS_HAN, spokenText } from "./transcript";
+import type { ShadowingLanguage } from "./types";
 
 export type WordToken = { raw: string; norm: string };
 
@@ -31,7 +32,7 @@ export type ShadowingGrade = {
   errorSummary: ErrorSummary;
 };
 
-const PUNCTUATION = /[.,!?:;"()[\]{}…“”«»]/g;
+const PUNCTUATION = /[.,!?:;"()[\]{}…“”«»。！？，、；：「」『』《》【】（）·～]/g;
 
 /** British → American spellings, applied to both sides so either spelling counts. */
 export function canonicalizeSpelling(word: string): string {
@@ -42,23 +43,25 @@ export function canonicalizeSpelling(word: string): string {
     .replace(/^([a-z']{4,})ll(ed|ing|er)$/, "$1l$2");
 }
 
-export function normalizeWord(raw: string): string {
+export function normalizeWord(raw: string, language: ShadowingLanguage = "en"): string {
   const word = raw
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[’‘`´]/g, "'")
     .replace(PUNCTUATION, "")
     .replace(/^'+|'+$/g, "");
-  return canonicalizeSpelling(word);
+  return language === "zh" ? word : canonicalizeSpelling(word);
 }
 
-export function tokenize(text: string): WordToken[] {
-  return text
-    .normalize("NFKC")
-    .split(/\s+/)
-    .flatMap((t) => t.split(/[-–—]+/))
+export function tokenize(text: string, language: ShadowingLanguage = "en"): WordToken[] {
+  const normalized = text.normalize("NFKC");
+  const pieces =
+    language === "zh"
+      ? displayWords(normalized).flatMap((t) => t.split(/[-–—]+/))
+      : normalized.split(/\s+/).flatMap((t) => t.split(/[-–—]+/));
+  return pieces
     .filter(Boolean)
-    .map((raw) => ({ raw, norm: normalizeWord(raw) }))
+    .map((raw) => ({ raw, norm: normalizeWord(raw, language) }))
     .filter((t) => t.norm);
 }
 
@@ -121,9 +124,10 @@ export function charDistance(a: string, b: string, max = Infinity): number {
 
 const SUFFIXES = new Set(["s", "es", "d", "ed"]);
 
-/** Lenient match for speech: homophones, spelling variants, -s/-ed endings, one typo in long words. */
-export function speechWordsMatch(a: string, b: string): boolean {
+/** Lenient match for speech: homophones, spelling variants, -s/-ed endings, one typo in long words (EN only). */
+export function speechWordsMatch(a: string, b: string, language: ShadowingLanguage = "en"): boolean {
   if (a === b) return true;
+  if (language === "zh") return false;
   const x = soundKey(a);
   const y = soundKey(b);
   if (x === y) return true;
@@ -221,11 +225,11 @@ export function alignSequences(a: string[], b: string[], same: (x: string, y: st
   return ops;
 }
 
-export function alignWords(expected: WordToken[], actual: WordToken[]): WordResult[] {
+export function alignWords(expected: WordToken[], actual: WordToken[], language: ShadowingLanguage = "en"): WordResult[] {
   const ops = alignSequences(
     expected.map((t) => t.norm),
     actual.map((t) => t.norm),
-    speechWordsMatch,
+    (x, y) => speechWordsMatch(x, y, language),
   );
   return ops.map((op): WordResult => {
     if (op.kind === "del") return { status: "missing", expected: expected[op.i].raw };
@@ -234,16 +238,17 @@ export function alignWords(expected: WordToken[], actual: WordToken[]): WordResu
     const a = actual[op.j];
     if (op.kind === "match") return { status: "correct", expected: e.raw, actual: a.raw };
     const limit = Math.max(1, Math.floor(e.norm.length / 4));
-    return { status: "incorrect", expected: e.raw, actual: a.raw, nearMiss: charDistance(e.norm, a.norm, limit) <= limit };
+    const nearMiss = (language === "en" || e.norm.length >= 2) && charDistance(e.norm, a.norm, limit) <= limit;
+    return { status: "incorrect", expected: e.raw, actual: a.raw, nearMiss };
   });
 }
 
 /** Grades recognized speech against one text (a sentence or the spoken transcript). */
-export function gradeText(expectedText: string, recognized: string): ShadowingGrade {
-  const expected = tokenize(spellOutNumbers(expectedText));
+export function gradeText(expectedText: string, recognized: string, language: ShadowingLanguage = "en"): ShadowingGrade {
+  const expected = tokenize(language === "en" ? spellOutNumbers(expectedText) : expectedText, language);
   if (!expected.length) throw new RangeError("Bài chưa có nội dung để chấm.");
-  const actual = tokenize(spellOutNumbers(recognized));
-  const wordResults = alignWords(expected, actual);
+  const actual = tokenize(language === "en" ? spellOutNumbers(recognized) : recognized, language);
+  const wordResults = alignWords(expected, actual, language);
   const errorSummary: ErrorSummary = { missing: [], incorrect: [], extra: [] };
   let correctCount = 0;
   for (const r of wordResults) {
@@ -270,31 +275,51 @@ export function gradeText(expectedText: string, recognized: string): ShadowingGr
   };
 }
 
-export function gradeShadowing(transcript: string, recognized: string): ShadowingGrade {
-  return gradeText(spokenText(transcript), recognized);
+export function gradeShadowing(transcript: string, recognized: string, language: ShadowingLanguage = "en"): ShadowingGrade {
+  return gradeText(spokenText(transcript), recognized, language);
 }
 
 const MAX_SEGMENTS = 200;
 const MAX_ALTERNATIVES = 5;
 
+function joinPickedSegments(picked: string[], language: ShadowingLanguage): string {
+  if (language !== "zh") return picked.join(" ").trim();
+  let out = "";
+  for (const seg of picked) {
+    const t = seg.trim();
+    if (!t) continue;
+    if (!out) {
+      out = t;
+      continue;
+    }
+    const prevLast = out[out.length - 1];
+    const nextFirst = t[0];
+    const bothCjk = (HAS_HAN.test(prevLast) || /[。！？，、；：]/.test(prevLast)) && HAS_HAN.test(nextFirst);
+    out += bothCjk ? t : ` ${t}`;
+  }
+  return out.trim();
+}
+
 /**
  * For each finalized recognizer segment, keeps the alternative whose words best fit the model
  * text's vocabulary (ties keep the recognizer's first choice). Null when no usable segments.
  */
-export function pickClosestAlternatives(referenceText: string, segments: unknown): string | null {
+export function pickClosestAlternatives(referenceText: string, segments: unknown, language: ShadowingLanguage = "en"): string | null {
   if (!Array.isArray(segments)) return null;
   const valid = segments
     .slice(0, MAX_SEGMENTS)
     .map((seg) => (Array.isArray(seg) ? seg.filter((s): s is string => typeof s === "string" && s.trim() !== "").slice(0, MAX_ALTERNATIVES) : []))
     .filter((seg) => seg.length);
   if (!valid.length) return null;
-  const vocab = new Set(tokenize(spellOutNumbers(referenceText)).map((t) => soundKey(t.norm)));
+  const vocabKey = (norm: string) => (language === "en" ? soundKey(norm) : norm);
+  const refInput = language === "en" ? spellOutNumbers(referenceText) : referenceText;
+  const vocab = new Set(tokenize(refInput, language).map((t) => vocabKey(t.norm)));
   const picked = valid.map((alternatives) => {
     let best = alternatives[0];
     let bestHits = -Infinity;
     for (const alt of alternatives) {
-      const words = tokenize(spellOutNumbers(alt));
-      const known = words.filter((t) => vocab.has(soundKey(t.norm))).length;
+      const words = tokenize(language === "en" ? spellOutNumbers(alt) : alt, language);
+      const known = words.filter((t) => vocab.has(vocabKey(t.norm))).length;
       const hits = known - (words.length - known) / 2;
       if (hits > bestHits) {
         best = alt;
@@ -303,7 +328,7 @@ export function pickClosestAlternatives(referenceText: string, segments: unknown
     }
     return best.trim();
   });
-  return picked.join(" ").trim() || null;
+  return joinPickedSegments(picked, language) || null;
 }
 
 export function scoreTone(score: number): "great" | "good" | "low" {

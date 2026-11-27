@@ -26,7 +26,25 @@ export function matchAnnotations(raw: unknown, transcript: string): LineAnnotati
   return out.some((a) => a.ipa || a.translation) ? out : null;
 }
 
-export type ShadowingCatalogItem = { slug: string; title: string; level: string | null; youtubeId: string };
+export const SHADOWING_LANGUAGES = ["en", "zh"] as const;
+export type ShadowingLanguage = (typeof SHADOWING_LANGUAGES)[number];
+
+export const SHADOWING_LANGUAGE_LABELS: Record<ShadowingLanguage, string> = {
+  en: "Tiếng Anh",
+  zh: "Tiếng Trung",
+};
+
+export function normalizeShadowingLanguage(value: unknown): ShadowingLanguage {
+  return value === "zh" ? "zh" : "en";
+}
+
+export type ShadowingCatalogItem = {
+  slug: string;
+  title: string;
+  level: string | null;
+  youtubeId: string;
+  language: ShadowingLanguage;
+};
 
 export type PublicShadowingExercise = {
   id: string;
@@ -35,6 +53,7 @@ export type PublicShadowingExercise = {
   level: string | null;
   instructions: string | null;
   youtubeId: string;
+  language: ShadowingLanguage;
   durationSec: number | null;
   maxRecordSeconds: number;
   transcript: string;

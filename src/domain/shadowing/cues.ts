@@ -1,39 +1,97 @@
 /** Sentence and word timing for the karaoke view and per-sentence playback. */
 import { alignSequences, normalizeWord, speechWordsMatch } from "./scoring";
-import { transcriptLines } from "./transcript";
+import { displayWords, HAS_HAN, transcriptLines } from "./transcript";
+
+export { displayWords };
 
 export type TimedWord = { w: string; s: number; e: number };
-/** A word of the YouTube caption track; `sp` marks a speaker change before it. */
+/** A word of the YouTube caption track; `sp` marks a speaker/line break before it. */
 export type CaptionWord = TimedWord & { sp?: 1 };
-/** Timing of one transcript sentence; `words` has one entry per whitespace-separated token. */
+/** Timing of one transcript sentence; `words` has one entry per display token. */
 export type CueTiming = { start: number; end: number; words: TimedWord[] };
-export type StoredCues = { version: 2; aligner: "youtube-captions"; videoId: string; lines: ({ text: string } & CueTiming)[] };
+export type StoredCues = { version: 2; aligner: "youtube-captions" | "whisper"; videoId: string; lines: ({ text: string } & CueTiming)[] };
 
 const LEAD_IN = 0.15;
 const TAIL = 0.25;
 
-export function displayWords(text: string): string[] {
-  return text.split(/\s+/).filter(Boolean);
-}
-
 const round = (x: number) => Math.round(x * 100) / 100;
+
+/** Splits text into atomic alignment units (single Han characters + contiguous Latin/number runs). */
+function atomicUnits(text: string): string[] {
+  const norm = normalizeWord(text, "zh");
+  const units: string[] = [];
+  let buf = "";
+  const flush = () => {
+    if (buf) units.push(buf);
+    buf = "";
+  };
+  for (const ch of norm) {
+    if (HAS_HAN.test(ch)) {
+      flush();
+      units.push(ch);
+    } else if (/[\p{L}\p{N}']/u.test(ch)) {
+      buf += ch;
+    } else {
+      flush();
+    }
+  }
+  flush();
+  return units;
+}
 
 /**
  * Maps every transcript word onto the caption word it aligns with (word-level Levenshtein),
  * interpolating words the captions lack. Staff edits to the transcript therefore keep their timing.
  */
-export function buildCues(transcript: string, captionWords: CaptionWord[], videoId: string): StoredCues | null {
+export function buildCues(
+  transcript: string,
+  captionWords: CaptionWord[],
+  videoId: string,
+  aligner: StoredCues["aligner"] = "youtube-captions",
+): StoredCues | null {
   const lines = transcriptLines(transcript);
   if (!lines.length || !captionWords.length) return null;
   const tokens = lines.flatMap((line, li) => displayWords(line.text).map((w) => ({ li, w })));
-  const ops = alignSequences(
-    tokens.map((t) => normalizeWord(t.w) || "\u0001"),
-    captionWords.map((c) => normalizeWord(c.w) || "\u0001"),
-    speechWordsMatch,
-  );
   const times: ({ s: number; e: number } | null)[] = tokens.map(() => null);
-  for (const op of ops) {
-    if (op.kind === "match" || op.kind === "sub") times[op.i] = { s: captionWords[op.j].s, e: captionWords[op.j].e };
+  const useHanAlignment = HAS_HAN.test(transcript) || captionWords.some((c) => HAS_HAN.test(c.w));
+
+  if (useHanAlignment) {
+    const tokenUnits = tokens.flatMap((t, ti) => {
+      const units = atomicUnits(t.w);
+      return (units.length ? units : ["\u0001"]).map((norm) => ({ ti, norm }));
+    });
+    const capUnits = captionWords.flatMap((c) => {
+      const units = atomicUnits(c.w);
+      if (!units.length) return [];
+      const span = Math.max(0, c.e - c.s);
+      return units.map((norm, idx) => ({
+        norm,
+        s: c.s + (span * idx) / units.length,
+        e: c.s + (span * (idx + 1)) / units.length,
+      }));
+    });
+    if (!capUnits.length) return null;
+    const ops = alignSequences(
+      tokenUnits.map((u) => u.norm),
+      capUnits.map((u) => u.norm),
+      (x, y) => x === y,
+    );
+    for (const op of ops) {
+      if (op.kind !== "match" && op.kind !== "sub") continue;
+      const ti = tokenUnits[op.i].ti;
+      const cu = capUnits[op.j];
+      const prev = times[ti];
+      times[ti] = prev ? { s: Math.min(prev.s, cu.s), e: Math.max(prev.e, cu.e) } : { s: cu.s, e: cu.e };
+    }
+  } else {
+    const ops = alignSequences(
+      tokens.map((t) => normalizeWord(t.w) || "\u0001"),
+      captionWords.map((c) => normalizeWord(c.w) || "\u0001"),
+      (x, y) => speechWordsMatch(x, y, "en"),
+    );
+    for (const op of ops) {
+      if (op.kind === "match" || op.kind === "sub") times[op.i] = { s: captionWords[op.j].s, e: captionWords[op.j].e };
+    }
   }
   if (!times.some(Boolean)) return null;
 
@@ -81,7 +139,7 @@ export function buildCues(transcript: string, captionWords: CaptionWord[], video
 
   return {
     version: 2,
-    aligner: "youtube-captions",
+    aligner,
     videoId,
     lines: raw.map((line, i) => ({
       text: line.text,
@@ -125,8 +183,8 @@ export function estimateWords(text: string, start: number, end: number): TimedWo
   if (!words.length) return [];
   const weights = words.map((w) => {
     let weight = Math.max(2, (w.match(/[\p{L}\p{N}]/gu) ?? []).length);
-    if (/[.!?]["'”’]?$/.test(w)) weight += 2.5;
-    else if (/[,;:\-–—]$/.test(w)) weight += 1.5;
+    if (/[.!?。！？]["'”’」』》）】]?$/.test(w)) weight += 2.5;
+    else if (/[,;:\-–—，、；：]$/.test(w)) weight += 1.5;
     return weight;
   });
   const total = weights.reduce((a, b) => a + b, 0);

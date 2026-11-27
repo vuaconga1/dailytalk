@@ -1,5 +1,7 @@
 import "server-only";
 import type { CaptionWord } from "@/domain/shadowing/cues";
+import { displayWords, HAS_HAN } from "@/domain/shadowing/transcript";
+import type { ShadowingLanguage } from "@/domain/shadowing/types";
 import { Problem } from "@/lib/errors";
 
 /** Accepts watch / youtu.be / shorts / embed links or a bare 11-character id. */
@@ -21,7 +23,8 @@ export function parseYoutubeId(input: string): string | null {
   return id && /^[\w-]{11}$/.test(id) ? id : null;
 }
 
-export type YoutubeVideo = { title: string; durationSec: number | null; words: CaptionWord[]; source: string };
+export type YoutubeVideo = { title: string; durationSec: number | null; words: CaptionWord[]; source: string; transcript?: string };
+export type YoutubeMeta = { title: string; durationSec: number | null };
 
 /** The Android innertube client still returns caption track URLs without a proof-of-origin token. */
 const CLIENT = {
@@ -31,6 +34,11 @@ const CLIENT = {
 
 type CaptionTrack = { baseUrl: string; languageCode: string; kind?: string };
 type Json3 = { events?: { tStartMs?: number; dDurationMs?: number; aAppend?: number; segs?: { utf8?: string; tOffsetMs?: number }[] }[] };
+type PlayerResponse = {
+  playabilityStatus?: { status?: string; reason?: string };
+  videoDetails?: { title?: string; lengthSeconds?: string };
+  captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
+};
 
 const NOISE = /^\[[^\]]*\]$|^♪+$/;
 const MAX_WORD_SECONDS = 1.5;
@@ -41,12 +49,8 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-export async function fetchYoutubeVideo(videoId: string): Promise<YoutubeVideo> {
-  const player = await fetchJson<{
-    playabilityStatus?: { status?: string; reason?: string };
-    videoDetails?: { title?: string; lengthSeconds?: string };
-    captions?: { playerCaptionsTracklistRenderer?: { captionTracks?: CaptionTrack[] } };
-  }>("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+async function fetchPlayer(videoId: string): Promise<PlayerResponse> {
+  const player = await fetchJson<PlayerResponse>("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ context: CLIENT.context, videoId }),
@@ -55,16 +59,38 @@ export async function fetchYoutubeVideo(videoId: string): Promise<YoutubeVideo> 
   if (status && status !== "OK") {
     throw new Problem(`YouTube không cho lấy video này (${player.playabilityStatus?.reason ?? status}). Hãy dán phụ đề SRT/VTT.`, 422);
   }
-  const tracks = (player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? []).filter((t) => t.languageCode?.startsWith("en"));
-  const track = tracks.find((t) => t.kind !== "asr") ?? tracks[0];
-  if (!track) throw new Problem("Video không có phụ đề tiếng Anh. Hãy dán phụ đề SRT/VTT.", 422);
-  const url = `${track.baseUrl.replace(/&fmt=[^&]*/g, "")}&fmt=json3`;
-  const words = json3Words(await fetchJson<Json3>(url));
-  if (!words.length) throw new Problem("Phụ đề YouTube trống. Hãy dán phụ đề SRT/VTT.", 422);
+  return player;
+}
+
+function metaFromPlayer(player: PlayerResponse, videoId: string): YoutubeMeta {
   const length = Number(player.videoDetails?.lengthSeconds);
   return {
     title: player.videoDetails?.title?.trim() || videoId,
     durationSec: Number.isFinite(length) && length > 0 ? Math.round(length) : null,
+  };
+}
+
+/** Fetches title and duration without requiring caption tracks. */
+export async function fetchYoutubeMeta(videoId: string): Promise<YoutubeMeta> {
+  return metaFromPlayer(await fetchPlayer(videoId), videoId);
+}
+
+export async function fetchYoutubeVideo(videoId: string, preferredLang: ShadowingLanguage = "en"): Promise<YoutubeVideo> {
+  const player = await fetchPlayer(videoId);
+  const tracks = (player.captions?.playerCaptionsTracklistRenderer?.captionTracks ?? []).filter((t) =>
+    t.languageCode?.toLowerCase().startsWith(preferredLang),
+  );
+  const track = tracks.find((t) => t.kind !== "asr") ?? tracks[0];
+  if (!track) {
+    const label = preferredLang === "zh" ? "tiếng Trung" : "tiếng Anh";
+    throw new Problem(`Video không có phụ đề ${label}. Hãy dán phụ đề SRT/VTT.`, 422);
+  }
+  const url = `${track.baseUrl.replace(/&fmt=[^&]*/g, "")}&fmt=json3`;
+  const words = json3Words(await fetchJson<Json3>(url), preferredLang);
+  if (!words.length) throw new Problem("Phụ đề YouTube trống. Hãy dán phụ đề SRT/VTT.", 422);
+  const meta = metaFromPlayer(player, videoId);
+  return {
+    ...meta,
     words,
     source: `youtube:${track.languageCode}${track.kind === "asr" ? ":asr" : ""}`,
   };
@@ -73,11 +99,11 @@ export async function fetchYoutubeVideo(videoId: string): Promise<YoutubeVideo> 
 type Piece = { text: string; start: number; end: number };
 
 /** Splits timed text pieces into words, sharing each piece's span by word length. */
-function piecesToWords(pieces: Piece[]): CaptionWord[] {
+export function piecesToWords(pieces: Piece[], language: ShadowingLanguage = "en"): CaptionWord[] {
   const words: CaptionWord[] = [];
   let speakerChange = false;
   for (const piece of pieces) {
-    const parts = piece.text.split(/\s+/).filter(Boolean);
+    const parts = language === "zh" || HAS_HAN.test(piece.text) ? displayWords(piece.text) : piece.text.split(/\s+/).filter(Boolean);
     const total = parts.reduce((n, p) => n + Math.max(1, p.length), 0);
     let t = piece.start;
     for (const part of parts) {
@@ -102,7 +128,7 @@ function piecesToWords(pieces: Piece[]): CaptionWord[] {
   return words;
 }
 
-function json3Words(data: Json3): CaptionWord[] {
+function json3Words(data: Json3, language: ShadowingLanguage): CaptionWord[] {
   const pieces: Piece[] = [];
   for (const event of data.events ?? []) {
     if (!event.segs || event.aAppend) continue;
@@ -118,7 +144,7 @@ function json3Words(data: Json3): CaptionWord[] {
   }
   pieces.sort((a, b) => a.start - b.start);
   for (let i = 0; i < pieces.length - 1; i++) pieces[i].end = Math.min(pieces[i].end, Math.max(pieces[i].start, pieces[i + 1].start));
-  return piecesToWords(pieces);
+  return piecesToWords(pieces, language);
 }
 
 const TIMESTAMP = /(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})/;
@@ -130,7 +156,7 @@ function seconds(stamp: string): number | null {
 }
 
 /** Parses pasted SRT or WebVTT subtitles into timed words. */
-export function subtitleWords(text: string): CaptionWord[] {
+export function subtitleWords(text: string, language: ShadowingLanguage = "en"): CaptionWord[] {
   const pieces: Piece[] = [];
   for (const block of text.replace(/\r/g, "").split(/\n{2,}/)) {
     const lines = block.split("\n");
@@ -158,18 +184,37 @@ export function subtitleWords(text: string): CaptionWord[] {
     if (prev && p.text.startsWith(prev.text) && p.text !== prev.text) deduped.push({ ...p, text: p.text.slice(prev.text.length).trim() });
     else if (!prev || p.text !== prev.text) deduped.push(p);
   }
-  return piecesToWords(deduped.filter((p) => p.text));
+  return piecesToWords(deduped.filter((p) => p.text), language);
 }
 
 const ABBREVIATION = /^(?:mr|mrs|ms|dr|prof|sr|jr|vs|etc|e\.g|i\.e)\.$/i;
 const MAX_LINE_WORDS = 28;
 const PAUSE_BREAK = 1.2;
 
+function joinLineWords(words: string[], cjk: boolean): string {
+  if (!cjk) return words.join(" ");
+  let out = "";
+  for (const w of words) {
+    if (!out) {
+      out = w;
+      continue;
+    }
+    const prevLast = out[out.length - 1];
+    const nextFirst = w[0];
+    const noSpace =
+      (HAS_HAN.test(prevLast) || /[。！？，、；：”’」）》】]/.test(prevLast)) &&
+      (HAS_HAN.test(nextFirst) || /[。！？，、；：“‘「『《【（]/.test(nextFirst));
+    out += noSpace ? w : ` ${w}`;
+  }
+  return out;
+}
+
 /**
  * First draft of the transcript: one sentence per line, split at sentence punctuation, speaker
  * changes and (for unpunctuated captions) long pauses. Staff can edit it afterwards.
  */
-export function captionTranscript(words: CaptionWord[]): string {
+export function captionTranscript(words: CaptionWord[], language: ShadowingLanguage = "en"): string {
+  const cjk = language === "zh" || words.some((w) => HAS_HAN.test(w.w));
   const lines: string[][] = [];
   let line: string[] = [];
   const flush = () => {
@@ -178,15 +223,20 @@ export function captionTranscript(words: CaptionWord[]): string {
   };
   words.forEach((word, i) => {
     const prev = words[i - 1];
-    if (line.length && (word.sp || (prev && word.s - prev.e > PAUSE_BREAK && !/[,;:]$/.test(prev.w)) || line.length >= MAX_LINE_WORDS)) flush();
+    if (
+      line.length &&
+      (word.sp || (prev && word.s - prev.e > PAUSE_BREAK && !/[,;:，、；：]$/.test(prev.w)) || line.length >= MAX_LINE_WORDS)
+    ) {
+      flush();
+    }
     line.push(word.w);
-    if (/[.!?]["'”’]?$/.test(word.w) && !ABBREVIATION.test(word.w)) flush();
+    if (/[.!?。！？]["'”’」』》）】]?$/.test(word.w) && !ABBREVIATION.test(word.w)) flush();
   });
   flush();
   return lines
     .map((l) => {
-      const text = l.join(" ");
-      return text.charAt(0).toUpperCase() + text.slice(1);
+      const text = joinLineWords(l, cjk);
+      return cjk ? text : text.charAt(0).toUpperCase() + text.slice(1);
     })
     .join("\n");
 }

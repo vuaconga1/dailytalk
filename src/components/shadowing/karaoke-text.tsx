@@ -13,6 +13,8 @@ const STYLES: Record<KaraokeVariant, { idle: string; upcoming: string; past: str
 
 const LEAD = 0.25;
 const TRAIL = 0.35;
+const CJK_TAIL = /[\p{Script=Han}。！？，、；：”’」）》】]$/u;
+const CJK_HEAD = /^[\p{Script=Han}“‘「『《【（]/u;
 
 type Props = {
   cue: CueTiming;
@@ -35,6 +37,8 @@ export function KaraokeText({ cue, time, variant, active = true, onWordClick, cl
     <p className={`leading-relaxed ${className}`}>
       {cue.words.map((word, i) => {
         const state = current === null ? style.idle : i === current ? style.current : i < current ? style.past : style.upcoming;
+        const nextWord = cue.words[i + 1]?.w;
+        const joinTight = nextWord ? CJK_TAIL.test(word.w) && CJK_HEAD.test(nextWord) : false;
         return (
           <span key={i}>
             <span
@@ -54,7 +58,7 @@ export function KaraokeText({ cue, time, variant, active = true, onWordClick, cl
             >
               {word.w}
             </span>
-            {i < cue.words.length - 1 ? " " : ""}
+            {i < cue.words.length - 1 && !joinTight ? " " : ""}
           </span>
         );
       })}

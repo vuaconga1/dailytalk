@@ -61,12 +61,30 @@ export const webSpeechProvider: SpeechRecognizerProvider = {
     let resolveEnd: (() => void) | null = null;
 
     const all = () => [...committed, ...session.finals];
-    const text = (segments: string[][]) =>
-      segments
-        .map((s) => s[0])
-        .join(" ")
-        .replace(/\s+/g, " ")
-        .trim();
+    const isZh = lang.toLowerCase().startsWith("zh");
+    const text = (segments: string[][]) => {
+      if (!isZh) {
+        return segments
+          .map((s) => s[0])
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+      let out = "";
+      for (const s of segments) {
+        const t = (s[0] ?? "").trim();
+        if (!t) continue;
+        if (!out) {
+          out = t;
+          continue;
+        }
+        const prevLast = out[out.length - 1];
+        const nextFirst = t[0];
+        const noSpace = (/[\p{Script=Han}。！？，、；：]/u.test(prevLast) && /\p{Script=Han}/u.test(nextFirst));
+        out += noSpace ? t : ` ${t}`;
+      }
+      return out.trim();
+    };
     const commit = () => {
       committed.push(...session.finals);
       if (session.interim.trim()) committed.push([session.interim.trim()]);
@@ -162,6 +180,7 @@ export type Capture = { stop(): Promise<CaptureResult>; abort(): void };
 
 /** Records the microphone and runs speech recognition on it at the same time. */
 export async function startCapture(opts: {
+  lang: string;
   maxSec: number;
   onText(text: string): void;
   onTick(ms: number): void;
@@ -181,7 +200,7 @@ export async function startCapture(opts: {
   recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   const recorderStopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
   recorder.start(250);
-  const speech = speechProvider.start({ lang: "en-US", onText: opts.onText, onError: opts.onError });
+  const speech = speechProvider.start({ lang: opts.lang, onText: opts.onText, onError: opts.onError });
 
   const startedAt = performance.now();
   let limited = false;

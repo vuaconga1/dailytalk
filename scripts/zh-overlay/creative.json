@@ -1,0 +1,2285 @@
+{
+  "exportName": "creativeZh",
+  "days": [
+    {
+      "title": "向新{person}自我介绍",
+      "words": [
+        [
+          "背景",
+          "bèi jǐng",
+          "n",
+          "nền tảng, kinh nghiệm"
+        ],
+        [
+          "擅长",
+          "shàn cháng",
+          "v",
+          "giỏi, chuyên về"
+        ],
+        [
+          "作品集",
+          "zuò pǐn jí",
+          "n",
+          "hồ sơ tác phẩm"
+        ],
+        [
+          "品牌",
+          "pǐn pái",
+          "n",
+          "thương hiệu"
+        ],
+        [
+          "合作",
+          "hé zuò",
+          "v",
+          "hợp tác, làm việc cùng"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "您好，我是…，来自…",
+          "vi": "Xin chào, tôi là … đến từ …",
+          "structure": "您好，我是 + 名字，来自 + 公司",
+          "usage": "Câu chào khi gặp người mới. Nói tên trước, công ty sau; với khách dùng 您."
+        },
+        {
+          "en": "我擅长…",
+          "vi": "Tôi chuyên / giỏi về …",
+          "structure": "我擅长 + việc / lĩnh vực",
+          "usage": "擅长 đi thẳng với nội dung chuyên môn, không thêm 在 giữa."
+        },
+        {
+          "en": "您可以在…里看到我的一些作品",
+          "vi": "Anh/chị có thể xem một số sản phẩm của tôi trong …",
+          "structure": "您可以在 + nơi + 里看到 + 我的一些作品",
+          "usage": "在…里 chỉ nơi xem portfolio. 一些作品 không cần 的."
+        },
+        {
+          "en": "我很期待和您一起完成…",
+          "vi": "Tôi rất mong được làm việc cùng anh/chị trong …",
+          "structure": "我很期待和您 + 一起 + 完成 + dự án",
+          "usage": "一起 đứng trước động từ. Kết lời sau lần gặp đầu một cách lịch sự."
+        }
+      ],
+      "dialogue": [
+        "您好，我是莎拉。很高兴认识您。您就是新来的{job}吗？",
+        "您好，我是今天，来自今天",
+        "跟我说说您的背景吧。",
+        "我学的是设计，我擅长为小品牌做设计。",
+        "太好了。我能看看您以前的作品吗？",
+        "当然可以。您可以在我的在线作品集里看到我的一些作品。",
+        "很好。我想我们会合作得很顺利。",
+        "谢谢。我很期待和您一起完成这个项目。"
+      ],
+      "roleplay": [
+        "第一次项目会上的{a_person}",
+        "Giới thiệu tên, chuyên môn, mời xem portfolio và dùng đủ 4 mẫu câu của bài",
+        "您好！我们好像还没见过。您是谁，做什么工作？"
+      ]
+    },
+    {
+      "title": "追问新brief",
+      "words": [
+        [
+          "简报",
+          "jiǎn bào",
+          "n",
+          "bản yêu cầu công việc"
+        ],
+        [
+          "目标受众",
+          "mù biāo shòu zhòng",
+          "n",
+          "đối tượng mục tiêu"
+        ],
+        [
+          "目标",
+          "mù biāo",
+          "n",
+          "mục tiêu cụ thể"
+        ],
+        [
+          "语气",
+          "yǔ qì",
+          "n",
+          "giọng điệu, sắc thái"
+        ],
+        [
+          "核心信息",
+          "hé xīn xìn xī",
+          "n",
+          "thông điệp chính"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "谢谢您发来…",
+          "vi": "Cảm ơn anh/chị đã gửi …",
+          "structure": "谢谢您 + 动词 + 简报 / 资料",
+          "usage": "Mở lời sau khi nhận tài liệu. 发来 = gửi cho tôi, lịch sự hơn 发给我."
+        },
+        {
+          "en": "…到底是给谁看的？",
+          "vi": "… chính xác là dành cho ai?",
+          "structure": "… + 到底是 + 给谁 + 看的？",
+          "usage": "到底 nhấn mạnh câu hỏi. 给谁看的 là cách tự nhiên hỏi đối tượng."
+        },
+        {
+          "en": "您希望…的语气是什么样的？",
+          "vi": "Anh/chị muốn … có giọng điệu như thế nào?",
+          "structure": "您希望 + 作品 + 的语气 + 是 + 什么样",
+          "usage": "什么样的 đứng cuối để hỏi phong cách. Dùng 您 với khách / sếp."
+        },
+        {
+          "en": "您希望大家记住的核心信息是什么…？",
+          "vi": "Thông điệp chính mà anh/chị muốn mọi người nhớ là gì?",
+          "structure": "您希望 + 大家 + 记住 + 的核心信息 + 是什么",
+          "usage": "是什么 khép câu hỏi. 大家 = mọi người, không cần 人们."
+        }
+      ],
+      "dialogue": [
+        "我把新项目的简报发您了。收到了吗？",
+        "收到了，谢谢您发来简报。我有几个问题。",
+        "当然，请说。",
+        "这个项目到底是给谁看的？目标受众是谁？",
+        "二十到三十岁的上班族。目标是提高注册量。",
+        "明白。您希望{work}的语气是什么样的？",
+        "轻松简单，不要太严肃。",
+        "好的。您希望大家记住的核心信息是什么？"
+      ],
+      "roleplay": [
+        "给您新brief的{a_person}",
+        "Cảm ơn, hỏi đối tượng, giọng điệu và thông điệp chính, dùng đủ 4 mẫu câu của bài",
+        "好，我刚把新项目的简报发给您了。有问题吗？"
+      ]
+    },
+    {
+      "title": "说明你的工作流程",
+      "words": [
+        [
+          "调研",
+          "diào yán",
+          "n",
+          "tìm hiểu, nghiên cứu"
+        ],
+        [
+          "情绪板",
+          "qíng xù bǎn",
+          "n",
+          "bảng cảm hứng"
+        ],
+        [
+          "草图",
+          "cǎo tú",
+          "n",
+          "bản phác thảo"
+        ],
+        [
+          "润色",
+          "rùn sè",
+          "v",
+          "trau chuốt, hoàn thiện"
+        ],
+        [
+          "流程",
+          "liú chéng",
+          "n",
+          "quy trình"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "第一步是…",
+          "vi": "Bước đầu tiên là …",
+          "structure": "第一步是 + 动词 / 名词",
+          "usage": "是 + bước mở đầu mô tả quy trình. Không cần 做 ở giữa nếu động từ đã rõ."
+        },
+        {
+          "en": "接下来我会做…给您看…",
+          "vi": "Tiếp theo, tôi làm … để cho anh/chị thấy …",
+          "structure": "接下来我会 + 做 + 名词 + 给您看 + 内容",
+          "usage": "接下来 = bước kế. 给您看 thể hiện mục đích cho người kia xem."
+        },
+        {
+          "en": "您对…满意以后，我…",
+          "vi": "Khi anh/chị đã hài lòng với …, tôi …",
+          "structure": "您对 + 草图 + 满意以后，我 + 动词",
+          "usage": "以后 = sau khi. 对…满意 dùng 满意 với đối tượng."
+        },
+        {
+          "en": "整个流程通常需要…",
+          "vi": "Cả quy trình thường mất …",
+          "structure": "整个流程通常需要 + thời gian",
+          "usage": "需要 + thời lượng. Có thể thêm 大约 trước số để nói ước lượng."
+        }
+      ],
+      "dialogue": [
+        "新项目您一般怎么做？",
+        "第一步是做品牌和市场调研。",
+        "什么时候我能看到东西？",
+        "接下来我会做情绪板给您看颜色和风格。",
+        "情绪板之后呢？",
+        "草图，您对这样满意以后，我这样",
+        "大概要多久？",
+        "润色，整个流程通常需要大约两周。"
+      ],
+      "roleplay": [
+        "想了解你流程的{a_person}",
+        "Mô tả các bước từ tìm hiểu đến hoàn thiện, nói tổng thời gian và dùng đủ 4 mẫu câu của bài",
+        "我没跟您这样的人合作过。您平时怎么工作？"
+      ]
+    },
+    {
+      "title": "商定截止日期",
+      "words": [
+        [
+          "初稿",
+          "chū gǎo",
+          "n",
+          "bản nháp đầu tiên"
+        ],
+        [
+          "时间表",
+          "shí jiān biǎo",
+          "n",
+          "lịch trình, tiến độ"
+        ],
+        [
+          "紧张",
+          "jǐn zhāng",
+          "adj",
+          "gấp, chật thời gian"
+        ],
+        [
+          "可行",
+          "kě xíng",
+          "adj",
+          "khả thi, thực tế"
+        ],
+        [
+          "截止日期",
+          "jié zhǐ rì qī",
+          "n",
+          "hạn chót"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我可以在…之前把初稿发给您",
+          "vi": "Tôi có thể gửi anh/chị bản nháp đầu trước …",
+          "structure": "我可以在 + 时间 + 之前把初稿发给您",
+          "usage": "在…之前 = chậm nhất trước mốc. 把初稿发给您 dùng 把字句."
+        },
+        {
+          "en": "…作为最终版可以吗？",
+          "vi": "… có ổn cho bản cuối không?",
+          "structure": "时间 + 作为最终版可以吗？",
+          "usage": "可以吗？ ở cuối đề xuất lịch sự. 作为 = coi như."
+        },
+        {
+          "en": "…有点紧张，因为…",
+          "vi": "… thì hơi gấp vì …",
+          "structure": "时间 + 有点紧张，因为 + lý do",
+          "usage": "有点 làm câu mềm. 因为 giải thích sau khi từ chối mốc gấp."
+        },
+        {
+          "en": "我们能把…定为截止日期吗？",
+          "vi": "Chúng ta thống nhất … là hạn chót nhé?",
+          "structure": "我们能把 + 日期 + 定为截止日期吗？",
+          "usage": "定为 = quyết định là. 吗？ hỏi để chốt thỏa thuận."
+        }
+      ],
+      "dialogue": [
+        "什么时候能看到东西？",
+        "我可以在星期五之前把初稿发给您。",
+        "很好。最终版呢？",
+        "下周三作为最终版可以吗？",
+        "周一行吗？我们的时间表很紧。",
+        "这样有点紧张，因为这样",
+        "明白，那周三更可行。",
+        "谢谢。我们能把十月十号周三定为截止日期吗？"
+      ],
+      "roleplay": [
+        "希望一切很快的{a_person}",
+        "Đưa mốc bản nháp, bản cuối, từ chối mốc quá gấp và chốt deadline bằng đủ 4 mẫu câu của bài",
+        "我们挺急的。什么时候能看初稿和最终版？"
+      ]
+    },
+    {
+      "title": "展示第一个想法",
+      "words": [
+        [
+          "创意",
+          "chuàng yì",
+          "n",
+          "ý tưởng chủ đạo"
+        ],
+        [
+          "灵感",
+          "líng gǎn",
+          "n",
+          "cảm hứng"
+        ],
+        [
+          "氛围",
+          "fēn wéi",
+          "n",
+          "không khí, cảm xúc"
+        ],
+        [
+          "视觉",
+          "shì jué",
+          "adj",
+          "thuộc hình ảnh"
+        ],
+        [
+          "脱颖而出",
+          "tuō yǐng ér chū",
+          "phr",
+          "nổi bật"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我对…的主要想法是…",
+          "vi": "Ý tưởng chính của tôi cho … là …",
+          "structure": "我对 + 作品 + 的主要想法是 + 内容",
+          "usage": "的主要想法是 mở phần trình bày. Nói một hình ảnh rõ, ngắn."
+        },
+        {
+          "en": "灵感来自…",
+          "vi": "Lấy cảm hứng từ …",
+          "structure": "灵感来自 + 名词",
+          "usage": "来自 = đến từ. Không nói 灵感是来自于 nếu không cần nhấn."
+        },
+        {
+          "en": "我们希望人们感到…",
+          "vi": "Chúng tôi muốn mọi người cảm thấy …",
+          "structure": "我们希望人们感到 + 形容词",
+          "usage": "感到 + tính từ mô tả cảm xúc. 人们 = mọi người."
+        },
+        {
+          "en": "这有助于…脱颖而出",
+          "vi": "Điều này giúp … nổi bật",
+          "structure": "这有助于 + 品牌 + 脱颖而出",
+          "usage": "有助于 = có lợi cho. 脱颖而出 không cần thêm 从别人."
+        }
+      ],
+      "dialogue": [
+        "那您的想法是什么？",
+        "我对{work}的主要想法是一个开心的家庭早晨。",
+        "不错。创意从哪里来？",
+        "灵感来自越南清晨的街头生活。",
+        "您想要什么氛围？",
+        "温暖友好的氛围。我们希望人们感到放松、像在家一样。",
+        "为什么行得通？",
+        "视觉风格很简单。这有助于品牌脱颖而出。"
+      ],
+      "roleplay": [
+        "听你第一个想法的{a_person}",
+        "Trình bày ý tưởng, nguồn cảm hứng, cảm xúc và lợi ích bằng đủ 4 mẫu câu của bài",
+        "我们准备好了。请说说主要想法。从哪儿来的？"
+      ]
+    },
+    {
+      "title": "礼貌地征求意见",
+      "words": [
+        [
+          "看一眼",
+          "kàn yī yǎn",
+          "phr",
+          "xem qua"
+        ],
+        [
+          "实话",
+          "shí huà",
+          "n",
+          "lời thật, thẳng thắn"
+        ],
+        [
+          "排版",
+          "pái bǎn",
+          "n",
+          "bố cục"
+        ],
+        [
+          "到目前为止",
+          "dào mù qián wéi zhǐ",
+          "phr",
+          "cho đến giờ"
+        ],
+        [
+          "感谢",
+          "gǎn xiè",
+          "v",
+          "cảm kích, trân trọng"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "您有空看一眼…吗？",
+          "vi": "Anh/chị có chút thời gian xem … không?",
+          "structure": "您有空 + 看一眼 + 名词 + 吗？",
+          "usage": "有空 = có rảnh. 看一眼 = xem nhanh, nhẹ nhàng."
+        },
+        {
+          "en": "我很想听您对…的实话",
+          "vi": "Tôi rất muốn nghe góp ý thẳng thắn của anh/chị về …",
+          "structure": "我很想听您对 + 部分 + 的实话",
+          "usage": "的实话 = ý kiến thật. 很想听 thể hiện mong muốn góp ý."
+        },
+        {
+          "en": "…里有您想改的吗？",
+          "vi": "Có điểm nào anh/chị muốn thay đổi trong … không?",
+          "structure": "… + 里有您想改的吗？",
+          "usage": "有…吗？ hỏi yes/no. 想改的 = thứ muốn sửa."
+        },
+        {
+          "en": "谢谢，真的很感谢…",
+          "vi": "Cảm ơn, tôi rất trân trọng …",
+          "structure": "谢谢，真的很感谢 + 您的帮助",
+          "usage": "真的很感谢 nhấn lòng biết ơn. Cảm ơn cả khi góp ý chưa hoàn hảo."
+        }
+      ],
+      "dialogue": [
+        "项目进展怎么样？",
+        "不错。您有空看一眼初稿吗？",
+        "有空。发过来吧，我现在看一眼。",
+        "谢谢。我很想听您对颜色和排版的实话。",
+        "好的。总体来说，到目前为止我很喜欢。",
+        "太好了。排版里有您想改的吗？",
+        "标题可以再大一点。就这一点。",
+        "谢谢，真的很感谢好的"
+      ],
+      "roleplay": [
+        "很忙的{a_person}",
+        "Nhờ xem bản nháp, xin góp ý cụ thể và cảm ơn, dùng đủ 4 mẫu câu của bài",
+        "您好，我只有一分钟。需要什么？"
+      ]
+    },
+    {
+      "title": "复习：从brief到首个想法的新项目",
+      "words": [
+        [
+          "需求",
+          "xū qiú",
+          "n",
+          "yêu cầu"
+        ],
+        [
+          "方向",
+          "fāng xiàng",
+          "n",
+          "hướng sáng tạo"
+        ],
+        [
+          "样稿",
+          "yàng gǎo",
+          "n",
+          "mẫu thử"
+        ],
+        [
+          "下一步",
+          "xià yī bù",
+          "n",
+          "bước tiếp theo"
+        ],
+        [
+          "达成共识",
+          "dá chéng gòng shí",
+          "phr",
+          "thống nhất, hiểu ý nhau"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "确认一下，主要目标是…",
+          "vi": "Cho tôi kiểm tra lại, mục tiêu chính là …",
+          "structure": "确认一下，主要目标是 + 内容",
+          "usage": "确认一下 làm câu mềm trước khi xác nhận brief."
+        },
+        {
+          "en": "这个项目我建议…",
+          "vi": "Với dự án này, tôi đề xuất …",
+          "structure": "这个项目我建议 + 方向 / 做法",
+          "usage": "建议 + danh từ hoặc cụm động từ, không dùng 建议去."
+        },
+        {
+          "en": "我会在…之前把…发给您",
+          "vi": "Tôi sẽ gửi … cho anh/chị trước …",
+          "structure": "我会在 + 时间 + 之前把 + 样稿 + 发给您",
+          "usage": "把…发给您 + mốc thời gian hứa gửi sản phẩm."
+        },
+        {
+          "en": "开始之前，您能确认…吗？",
+          "vi": "Trước khi bắt đầu, anh/chị xác nhận giúp tôi … được không?",
+          "structure": "开始之前，您能确认 + 信息 + 吗？",
+          "usage": "开始之前 = trước khi làm. 您能确认…吗？ lịch sự."
+        }
+      ],
+      "dialogue": [
+        "这是简报。开始前有问题吗？",
+        "谢谢。确认一下，主要目标是触达年轻客户，对吗？",
+        "对，这是我们的主要需求。",
+        "好。这个项目我建议明亮活泼的方向。",
+        "听起来不错。什么时候能看到东西？",
+        "我会在星期四之前把两个样稿发给您。",
+        "很好。我还有什么下一步？",
+        "有。开始之前，您能确认预算吗？这样我们就达成共识。"
+      ],
+      "roleplay": [
+        "跟您启动新项目的{a_person}",
+        "Kiểm tra mục tiêu, đề xuất hướng làm, hẹn ngày gửi mẫu và xác nhận thông tin, dùng đủ 4 mẫu câu của bài",
+        "您好！这是新项目的简报。开始前有问题吗？"
+      ]
+    },
+    {
+      "title": "听懂对{work}的反馈",
+      "words": [
+        [
+          "杂乱",
+          "zá luàn",
+          "adj",
+          "rối, lộn xộn"
+        ],
+        [
+          "更少",
+          "gèng shǎo",
+          "adj",
+          "ít hơn"
+        ],
+        [
+          "确切",
+          "què qiè",
+          "adv",
+          "chính xác"
+        ],
+        [
+          "更浅",
+          "gèng qiǎn",
+          "adj",
+          "sáng hơn, nhẹ hơn"
+        ],
+        [
+          "确认",
+          "què rèn",
+          "v",
+          "xác nhận, chắc chắn"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "您是说…太…了吗？",
+          "vi": "Ý anh/chị là … quá … phải không?",
+          "structure": "您是说 + 名词 + 太 + 形容词 + 了吗？",
+          "usage": "了吗？ hỏi lại để chắc ý. 太 + adj = quá mức."
+        },
+        {
+          "en": "您想要更…的…吗？",
+          "vi": "Anh/chị muốn … … hơn không?",
+          "structure": "您想要更 + adj + 的 + 名词 + 吗？",
+          "usage": "更 + adj + 的 + n = loại … hơn."
+        },
+        {
+          "en": "所以我应该…，对吗？",
+          "vi": "Vậy tôi nên …, đúng không?",
+          "structure": "所以我应该 + 动词，对吗？",
+          "usage": "对吗？ xác nhận hướng sửa."
+        },
+        {
+          "en": "让我确认一下我懂了：您希望…",
+          "vi": "Để tôi chắc đã hiểu: anh/chị muốn …",
+          "structure": "让我确认一下我懂了：您希望 + 内容",
+          "usage": "让我确认 tóm lại ý trước khi làm."
+        }
+      ],
+      "dialogue": [
+        "我觉得{work}有点杂乱。元素太多了。",
+        "您是说版面太杂乱了吗？",
+        "对。我想更少一点。",
+        "您想要更简单的版面吗？",
+        "对，简单清爽。标题可以用更浅的颜色。",
+        "确切，所以我应该减少元素、用更浅的颜色，对吗？",
+        "没错。",
+        "让我确认一下我懂了：您希望好的"
+      ],
+      "roleplay": [
+        "对{work}提意见的{a_person}",
+        "Hỏi lại cho rõ góp ý, xác nhận phần cần sửa và tóm tắt ý, dùng đủ 4 mẫu câu của bài",
+        "我看了{work}。画面有点杂乱。能说说您的想法吗？"
+      ]
+    },
+    {
+      "title": "说明你做的修改",
+      "words": [
+        [
+          "调整",
+          "tiáo zhěng",
+          "v",
+          "điều chỉnh"
+        ],
+        [
+          "去掉",
+          "qù diào",
+          "v",
+          "bỏ đi"
+        ],
+        [
+          "保留",
+          "bǎo liú",
+          "v",
+          "giữ lại"
+        ],
+        [
+          "根据",
+          "gēn jù",
+          "prep",
+          "theo, dựa vào"
+        ],
+        [
+          "对比",
+          "duì bǐ",
+          "v",
+          "so sánh"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "根据您的反馈，我…",
+          "vi": "Theo góp ý của anh/chị, tôi …",
+          "structure": "根据您的反馈，我 + 动词",
+          "usage": "根据 + feedback làm mở đầu giải thích sửa."
+        },
+        {
+          "en": "我去掉了…",
+          "vi": "Tôi đã bỏ …",
+          "structure": "我去掉了 + 名词",
+          "usage": "了 báo thay đổi đã làm."
+        },
+        {
+          "en": "我保留了…",
+          "vi": "Tôi vẫn giữ …",
+          "structure": "我保留了 + 部分",
+          "usage": "保留 = giữ lại phần quan trọng."
+        },
+        {
+          "en": "您看这样…可以吗？",
+          "vi": "Anh/chị xem như vậy … được không?",
+          "structure": "您看这样 + 改法 + 可以吗？",
+          "usage": "可以吗？ hỏi ý kiến sau khi giải thích."
+        }
+      ],
+      "dialogue": [
+        "您改好了吗？",
+        "调整，根据您的反馈，我今天",
+        "具体改了什么？",
+        "我去掉了多余的图标，让画面更干净。",
+        "还有什么保留了吗？",
+        "我保留了品牌的主色调和标志。",
+        "能对比一下吗？",
+        "可以。您看这样简化以后的版本可以吗？"
+      ],
+      "roleplay": [
+        "要看修改版的{a_person}",
+        "Giải thích đã đổi gì, bỏ gì, giữ gì và hỏi ý kiến, dùng đủ 4 mẫu câu của bài",
+        "发我看看吧。您根据反馈改了什么？"
+      ]
+    },
+    {
+      "title": "礼貌地拒绝额外工作",
+      "words": [
+        [
+          "范围",
+          "fàn wéi",
+          "n",
+          "phạm vi"
+        ],
+        [
+          "额外",
+          "é wài",
+          "adj",
+          "thêm, ngoài"
+        ],
+        [
+          "商量",
+          "shāng liang",
+          "v",
+          "bàn bạc, thảo luận"
+        ],
+        [
+          "替代",
+          "tì dài",
+          "n",
+          "phương án thay thế"
+        ],
+        [
+          "双方",
+          "shuāng fāng",
+          "n",
+          "hai bên"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我很愿意帮忙，不过…",
+          "vi": "Tôi rất muốn giúp, nhưng …",
+          "structure": "我很愿意帮忙，不过 + 困难",
+          "usage": "不过 = nhưng, từ chối mềm."
+        },
+        {
+          "en": "这已经超出我们说好的范围了…",
+          "vi": "Việc này đã vượt phạm vi đã thống nhất",
+          "structure": "这已经超出 + 我们说好的范围 + 了",
+          "usage": "超出范围 = vượt scope."
+        },
+        {
+          "en": "我们可以…作为替代吗？",
+          "vi": "Chúng ta có thể … thay thế không?",
+          "structure": "我们可以 + 做法 + 作为替代吗？",
+          "usage": "作为替代 đưa phương án khác."
+        },
+        {
+          "en": "这样对双方更公平…",
+          "vi": "Như vậy công bằng hơn cho hai bên",
+          "structure": "这样对双方更 + 形容词",
+          "usage": "对双方 = cho cả hai phía."
+        }
+      ],
+      "dialogue": [
+        "能顺便多做五个动画吗？不加钱。",
+        "我很愿意帮忙，不过今天",
+        "就加一点点。",
+        "额外，这已经超出我们说好的范围了。",
+        "那有没有别的办法？",
+        "商量，我们可以先做静态版作为替代吗？",
+        "静态版也行，但要快。",
+        "好。这样对双方更公平，也能按时交付。"
+      ],
+      "roleplay": [
+        "想加活却不加价的{a_person}",
+        "Từ chối khéo, nêu vượt phạm vi, đưa phương án thay và dùng đủ 4 mẫu câu của bài",
+        "能免费再加几条短视频吗？很简单。"
+      ]
+    },
+    {
+      "title": "给{a_person}提反馈",
+      "words": [
+        [
+          "亮点",
+          "liàng diǎn",
+          "n",
+          "điểm sáng, ưu điểm"
+        ],
+        [
+          "委婉",
+          "wěi wǎn",
+          "adj",
+          "nhẹ nhàng, khéo"
+        ],
+        [
+          "语调",
+          "yǔ diào",
+          "n",
+          "giọng điệu"
+        ],
+        [
+          "建议",
+          "jiàn yì",
+          "n",
+          "gợi ý"
+        ],
+        [
+          "改进",
+          "gǎi jìn",
+          "v",
+          "cải thiện"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我很喜欢…",
+          "vi": "Tôi rất thích …",
+          "structure": "我很喜欢 + 亮点",
+          "usage": "Khen trước khi góp ý."
+        },
+        {
+          "en": "如果…可能会更好",
+          "vi": "Nếu … có lẽ sẽ tốt hơn",
+          "structure": "如果 + 改法，可能会更好",
+          "usage": "如果…可能 mềm hơn 你必须."
+        },
+        {
+          "en": "您怎么看…？",
+          "vi": "Anh/chị thấy sao?",
+          "structure": "您怎么看？",
+          "usage": "Hỏi ý kiến sau góp ý."
+        },
+        {
+          "en": "只是一个小建议…",
+          "vi": "Chỉ là một gợi ý nhỏ",
+          "structure": "只是一个小建议",
+          "usage": "Giảm áp lực cho người nhận góp ý."
+        }
+      ],
+      "dialogue": [
+        "您看我的部分怎么样？",
+        "改进，亮点，我很喜欢整体的语调，很温暖。",
+        "谢谢。还有别的吗？",
+        "委婉，如果标题再大一点可能会更好。",
+        "更大一点，您是说字号吗？",
+        "您怎么看这样？",
+        "有道理，我可以改。",
+        "只是一个小建议，其他都很好。"
+      ],
+      "roleplay": [
+        "请你给意见的{a_person}",
+        "Khen điểm tốt, góp ý nhẹ 1–2 điểm và dùng đủ 4 mẫu câu của bài",
+        "我刚做完文案。您帮我看看语气行吗？"
+      ]
+    },
+    {
+      "title": "请求更多时间",
+      "words": [
+        [
+          "延期",
+          "yán qī",
+          "v",
+          "gia hạn"
+        ],
+        [
+          "提前",
+          "tí qián",
+          "adv",
+          "sớm, trước hạn"
+        ],
+        [
+          "原因",
+          "yuán yīn",
+          "n",
+          "lý do"
+        ],
+        [
+          "新日期",
+          "xīn rì qī",
+          "n",
+          "ngày mới"
+        ],
+        [
+          "来得及",
+          "lái de jí",
+          "phr",
+          "kịp, đủ thời gian"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我想提前说一下：我可能需要…",
+          "vi": "Tôi muốn báo sớm: có lẽ tôi cần …",
+          "structure": "我想提前说一下：我可能需要 + 延期",
+          "usage": "提前说一下 = báo trước."
+        },
+        {
+          "en": "原因是…",
+          "vi": "Lý do là …",
+          "structure": "原因是 + 解释",
+          "usage": "原因是 mở phần giải thích."
+        },
+        {
+          "en": "我建议把截止日期改到…",
+          "vi": "Tôi đề xuất đổi hạn sang …",
+          "structure": "我建议把截止日期改到 + 日期",
+          "usage": "把…改到 = đổi sang ngày mới."
+        },
+        {
+          "en": "这样还来得及吗…？",
+          "vi": "Vậy còn kịp không?",
+          "structure": "这样还来得及吗？",
+          "usage": "来得及吗？ hỏi mốc mới có ổn."
+        }
+      ],
+      "dialogue": [
+        "周五能交最终版吧？",
+        "延期，我想提前说一下：我可能需要今天",
+        "为什么？",
+        "原因是客户昨天又改了文案，我要重新排版。",
+        "那你想哪天交？",
+        "我建议把截止日期改到下周一。",
+        "周一有点晚……",
+        "新日期，我明白。这样还来得及吗？我可以周末加班。"
+      ],
+      "roleplay": [
+        "催进度的{a_person}",
+        "Báo sớm cần thêm thời gian, nêu lý do, đề xuất ngày mới và dùng đủ 4 mẫu câu của bài",
+        "明天必须交稿。没问题吧？"
+      ]
+    },
+    {
+      "title": "把日期、时间和数字说清楚",
+      "words": [
+        [
+          "十四",
+          "shí sì",
+          "n",
+          "số 14"
+        ],
+        [
+          "四十",
+          "sì shí",
+          "n",
+          "số 40"
+        ],
+        [
+          "三月",
+          "sān yuè",
+          "n",
+          "tháng Ba"
+        ],
+        [
+          "下午三点",
+          "xià wǔ sān diǎn",
+          "phr",
+          "3 giờ chiều"
+        ],
+        [
+          "重读",
+          "chóng dú",
+          "v",
+          "đọc lại, nhấn lại"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "是…号，对吗？",
+          "vi": "Là ngày …, đúng không?",
+          "structure": "是 + 号 + ，对吗？",
+          "usage": "Xác nhận ngày tránh nhầm."
+        },
+        {
+          "en": "时间是…点，不是…点",
+          "vi": "Giờ là …, không phải …",
+          "structure": "时间是 + 钟点，不是 + 另一个",
+          "usage": "Phân biệt số dễ nhầm."
+        },
+        {
+          "en": "我重读一下：…",
+          "vi": "Tôi đọc lại: …",
+          "structure": "我重读一下： + 数字 / 时间",
+          "usage": "重读一下 làm rõ."
+        },
+        {
+          "en": "请您也写进邮件确认…",
+          "vi": "Nhờ anh/chị ghi trong email xác nhận",
+          "structure": "请您也写进邮件确认",
+          "usage": "写进邮件 = ghi vào thư xác nhận."
+        }
+      ],
+      "dialogue": [
+        "会议定在三月十四号可以吗？",
+        "是今天号，对吗？",
+        "对。下午三点。",
+        "四十，时间是一下点，不是一下点",
+        "对，三点整。",
+        "我重读一下：三月十四号，下午三点。",
+        "没错。",
+        "好的。请您也写进邮件确认，谢谢。"
+      ],
+      "roleplay": [
+        "跟你约时间的{a_person}",
+        "Nói rõ ngày giờ, đọc lại, phân biệt số dễ nhầm và nhờ xác nhận email, dùng đủ 4 mẫu câu của bài",
+        "我们定在十四号下午。您听清了吗？"
+      ]
+    },
+    {
+      "title": "复习：反馈与修改",
+      "words": [
+        [
+          "反馈",
+          "fǎn kuì",
+          "n",
+          "góp ý, phản hồi"
+        ],
+        [
+          "修改版",
+          "xiū gǎi bǎn",
+          "n",
+          "bản chỉnh sửa"
+        ],
+        [
+          "延迟",
+          "yán chí",
+          "v",
+          "trì hoãn"
+        ],
+        [
+          "同意",
+          "tóng yì",
+          "v",
+          "đồng ý"
+        ],
+        [
+          "版本",
+          "bǎn běn",
+          "n",
+          "phiên bản"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "谢谢您的反馈…",
+          "vi": "Cảm ơn góp ý của anh/chị",
+          "structure": "谢谢您的反馈",
+          "usage": "Mở đầu sau khi nhận góp ý."
+        },
+        {
+          "en": "这是根据您意见改的修改版…",
+          "vi": "Đây là bản sửa theo ý anh/chị",
+          "structure": "这是根据您意见改的修改版",
+          "usage": "根据 + 意见 nối feedback và sản phẩm."
+        },
+        {
+          "en": "我需要把交稿推迟到…",
+          "vi": "Tôi cần hoãn nộp bài đến …",
+          "structure": "我需要把交稿推迟到 + 日期",
+          "usage": "把…推迟到 = hoãn đến ngày."
+        },
+        {
+          "en": "您同意这个新时间吗…？",
+          "vi": "Anh/chị đồng ý thời gian mới không?",
+          "structure": "您同意这个新时间吗？",
+          "usage": "同意吗？ chốt lịch mới."
+        }
+      ],
+      "dialogue": [
+        "我看完了，有几处要改。",
+        "版本，谢谢您的反馈。我昨晚已经改了一版。",
+        "发我看看。",
+        "这是根据您意见改的修改版。",
+        "好多了。什么时候能交最终版？",
+        "延迟，我需要把交稿推迟到下周二。",
+        "周二有点赶，但还行。",
+        "谢谢。您同意这个新时间吗？"
+      ],
+      "roleplay": [
+        "复习反馈流程的{a_person}",
+        "Cảm ơn góp ý, gửi bản sửa, xin hoãn và chốt thời gian; dùng đủ 4 mẫu câu của bài",
+        "我给了反馈。您改好了吗？什么时候交？"
+      ]
+    },
+    {
+      "title": "给{a_person}下brief",
+      "words": [
+        [
+          "交付物",
+          "jiāo fù wù",
+          "n",
+          "sản phẩm bàn giao"
+        ],
+        [
+          "尺寸",
+          "chǐ cun",
+          "n",
+          "kích thước"
+        ],
+        [
+          "格式",
+          "gé shì",
+          "n",
+          "định dạng"
+        ],
+        [
+          "截止",
+          "jié zhǐ",
+          "n",
+          "hạn chót"
+        ],
+        [
+          "清楚",
+          "qīng chu",
+          "adj",
+          "rõ ràng"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我需要…",
+          "vi": "Tôi cần …",
+          "structure": "我需要 + số lượng + 交付物",
+          "usage": "Cần nêu rõ số và loại."
+        },
+        {
+          "en": "尺寸是…",
+          "vi": "Kích thước là …",
+          "structure": "尺寸是 + 规格",
+          "usage": "是 + thông số cụ thể."
+        },
+        {
+          "en": "请在…之前发给我",
+          "vi": "Hãy gửi cho tôi trước …",
+          "structure": "请在 + 时间 + 之前发给我",
+          "usage": "请 + 之前 = deadline lịch sự."
+        },
+        {
+          "en": "有不清楚的请马上问我…",
+          "vi": "Chỗ nào chưa rõ cứ hỏi tôi ngay",
+          "structure": "有不清楚的请马上问我",
+          "usage": "有不清楚的 = phần chưa hiểu."
+        }
+      ],
+      "dialogue": [
+        "这周能帮我印海报吗？",
+        "交付物，可以。我需要五十张A3海报。",
+        "色彩和文件呢？",
+        "尺寸是一米乘七十厘米，PDF格式。",
+        "什么时候要？",
+        "请在星期五中午之前发给我。",
+        "明白。",
+        "截止，有不清楚的请马上问我，别做到一半才发现问题。"
+      ],
+      "roleplay": [
+        "要接活印刷的{a_person}",
+        "Nói rõ việc, số lượng, kỹ thuật, deadline và mời hỏi lại, dùng đủ 4 mẫu câu của bài",
+        "能帮我们印一批东西吗？具体要什么？"
+      ]
+    },
+    {
+      "title": "和团队头脑风暴",
+      "words": [
+        [
+          "点子",
+          "diǎn zi",
+          "n",
+          "ý tưởng"
+        ],
+        [
+          "联想",
+          "lián xiǎng",
+          "v",
+          "liên tưởng, mở rộng ý"
+        ],
+        [
+          "白板",
+          "bái bǎn",
+          "n",
+          "bảng trắng"
+        ],
+        [
+          "投票",
+          "tóu piào",
+          "v",
+          "bỏ phiếu"
+        ],
+        [
+          "发散",
+          "fā sàn",
+          "v",
+          "mở rộng ý tưởng"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我有个点子：…",
+          "vi": "Tôi có ý: …",
+          "structure": "我有个点子： + ý",
+          "usage": "Có thể + ý ngắn."
+        },
+        {
+          "en": "要是在…基础上再…呢？",
+          "vi": "Nếu trên nền … thì … thì sao?",
+          "structure": "要是在 + 想法 + 基础上再 + 扩展",
+          "usage": "要是 = nếu, 呢？ gợi ý."
+        },
+        {
+          "en": "我们把它写在白板上…",
+          "vi": "Ghi lên bảng",
+          "structure": "我们把它写在白板上",
+          "usage": "把字句 ghi ý lên bảng."
+        },
+        {
+          "en": "最后大家投票选一个…",
+          "vi": "Cuối cùng mọi người bỏ phiếu",
+          "structure": "最后大家投票选一个",
+          "usage": "最后 chốt quy trình họp."
+        }
+      ],
+      "dialogue": [
+        "新人活动需要什么创意？",
+        "发散，我有个点子：街头采访短视频。",
+        "有意思。要是在街头基础上再加员工幕后呢？",
+        "联想，要是在一下基础上再一下呢？",
+        "我们把它写在白板上，两个方向都留着。",
+        "我们把它写在白板上这样",
+        "也可以做插画系列。",
+        "不错。最后大家投票选一个，下午前定方向。"
+      ],
+      "roleplay": [
+        "一起脑暴的{a_person}",
+        "Đưa ít nhất 2 ý, phát triển ý người khác, ghi bảng và bỏ phiếu; dùng đủ 4 mẫu câu của bài",
+        " brainstorm 开始了。您先抛个想法？"
+      ]
+    },
+    {
+      "title": "汇报进度",
+      "words": [
+        [
+          "已完成",
+          "yǐ wán chéng",
+          "phr",
+          "đã hoàn thành"
+        ],
+        [
+          "进行中",
+          "jìn xíng zhōng",
+          "phr",
+          "đang tiến hành"
+        ],
+        [
+          "里程碑",
+          "lǐ chéng bēi",
+          "n",
+          "mốc quan trọng"
+        ],
+        [
+          "风险",
+          "fēng xiǎn",
+          "n",
+          "rủi ro"
+        ],
+        [
+          "按时",
+          "àn shí",
+          "adv",
+          "đúng hạn"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "…已经完成了",
+          "vi": "… đã xong",
+          "structure": "部分 + 已经完成了",
+          "usage": "已经 + 了 = đã xong."
+        },
+        {
+          "en": "我正在做…",
+          "vi": "Tôi đang làm …",
+          "structure": "我正在 + 动词",
+          "usage": "正在 = đang."
+        },
+        {
+          "en": "下一个里程碑是…",
+          "vi": "Mốc tiếp theo là …",
+          "structure": "下一个里程碑是 + 时间",
+          "usage": "里程碑 = mốc dự án."
+        },
+        {
+          "en": "目前看还能按时交付…",
+          "vi": "Hiện vẫn kịp bàn giao",
+          "structure": "目前看还能按时交付",
+          "usage": "按时交付 = đúng hạn."
+        }
+      ],
+      "dialogue": [
+        "项目进展如何？",
+        "已完成，调研和草图已经完成了。",
+        "现在在做什么？",
+        "进行中，我正在做最终排版和导出文件。",
+        "什么时候能看完整版？",
+        "下一个里程碑是周三内部审稿。",
+        "有没有风险？",
+        "配色还在等您确认，不过目前看还能按时交付。"
+      ],
+      "roleplay": [
+        "要听进度的{a_person}",
+        "Báo đã xong, đang làm, mốc tiếp và khả năng đúng hạn; dùng đủ 4 mẫu câu của bài",
+        "简短汇报一下这周{work}的进度。"
+      ]
+    },
+    {
+      "title": "应对最后一刻的变更",
+      "words": [
+        [
+          "变动",
+          "biàn dòng",
+          "n",
+          "thay đổi"
+        ],
+        [
+          "影响",
+          "yǐng xiǎng",
+          "n",
+          "ảnh hưởng"
+        ],
+        [
+          "优先",
+          "yōu xiān",
+          "v",
+          "ưu tiên"
+        ],
+        [
+          "妥协",
+          "tuǒ xié",
+          "v",
+          "thỏa hiệp"
+        ],
+        [
+          "能行",
+          "néng xíng",
+          "adj",
+          "khả thi, làm được"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "收到，我们看一下怎么调整…",
+          "vi": "Đã nhận, xem chỉnh thế nào",
+          "structure": "收到，我们看一下怎么调整",
+          "usage": "收到 bình tĩnh tiếp nhận."
+        },
+        {
+          "en": "这个变动会影响…",
+          "vi": "Thay đổi này ảnh hưởng …",
+          "structure": "这个变动会影响 + 部分",
+          "usage": "会影响 giải thích tác động."
+        },
+        {
+          "en": "我建议先优先做…",
+          "vi": "Tôi đề xuất ưu tiên … trước",
+          "structure": "我建议先优先做 + 任务",
+          "usage": "先优先 = ưu tiên trước."
+        },
+        {
+          "en": "这样今天还能交付一版能行的吗…？",
+          "vi": "Hôm nay vẫn giao được bản khả thi không?",
+          "structure": "这样今天还能交付一版能行的吗？",
+          "usage": "能行的 = đủ dùng được."
+        }
+      ],
+      "dialogue": [
+        "logo必须改成红色，今天就要。",
+        "收到，我们看一下怎么调整今天",
+        "来得及吗？",
+        "这个变动会影响所有旧物料，要重导出。",
+        "那怎么办？",
+        "我建议先优先做主海报和社交图。",
+        "别的能明天吗？",
+        "妥协，可以。这样今天还能交付一版能行的吗？"
+      ],
+      "roleplay": [
+        "临截止改需求的{a_person}",
+        "Tiếp nhận thay đổi, nêu ảnh hưởng, ưu tiên và đề xuất bản khả thi; dùng đủ 4 mẫu câu của bài",
+        "客户刚改主色，今天要新版。我们怎么办？"
+      ]
+    },
+    {
+      "title": "展示最终版本",
+      "words": [
+        [
+          "终稿",
+          "zhōng gǎo",
+          "n",
+          "bản cuối"
+        ],
+        [
+          "总结",
+          "zǒng jié",
+          "v",
+          "tóm tắt"
+        ],
+        [
+          "一致",
+          "yī zhì",
+          "adj",
+          "thống nhất"
+        ],
+        [
+          "交付",
+          "jiāo fù",
+          "v",
+          "bàn giao"
+        ],
+        [
+          "核准",
+          "hé zhǔn",
+          "v",
+          "phê duyệt"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "这是{work}的终稿…",
+          "vi": "Đây là bản cuối của …",
+          "structure": "这是 + 的终稿",
+          "usage": "Giới thiệu sản phẩm cuối."
+        },
+        {
+          "en": "总结一下我们一致的点…",
+          "vi": "Tóm lại phần đã thống nhất",
+          "structure": "总结一下我们一致的点",
+          "usage": "一致 = đã agree."
+        },
+        {
+          "en": "所有文件已经准备好交付…",
+          "vi": "Mọi file đã sẵn sàng bàn giao",
+          "structure": "所有文件已经准备好交付",
+          "usage": "准备好 = đã chuẩn bị xong."
+        },
+        {
+          "en": "请您核准可以发布…",
+          "vi": "Nhờ anh/chị phê duyệt có thể đăng",
+          "structure": "请您核准可以发布",
+          "usage": "核准发布 = approve go-live."
+        }
+      ],
+      "dialogue": [
+        "可以展示最终版了吗？",
+        "可以。这是{work}的终稿，这是链接。",
+        "跟上次比呢？",
+        "总结一下我们一致的点：主色、字体和口号都按简报。",
+        "文件齐了吗？",
+        "所有文件已经准备好交付，印刷和网页都有。",
+        "很好。",
+        "请您核准可以发布，我就开始上线。"
+      ],
+      "roleplay": [
+        "要看终版的{a_person}",
+        "Giới thiệu bản cuối, tóm tắt thống nhất, báo sẵn sàng bàn giao và xin xác nhận; dùng đủ 4 mẫu câu của bài",
+        "演示时间到了。请展示终稿并说说跟我们定的有什么一致。"
+      ]
+    },
+    {
+      "title": "谈费用和预算",
+      "words": [
+        [
+          "报价",
+          "bào jià",
+          "n",
+          "báo giá"
+        ],
+        [
+          "包含",
+          "bāo hán",
+          "v",
+          "bao gồm"
+        ],
+        [
+          "额外费用",
+          "é wài fèi yòng",
+          "n",
+          "chi phí phát sinh"
+        ],
+        [
+          "预算",
+          "yù suàn",
+          "n",
+          "ngân sách"
+        ],
+        [
+          "书面",
+          "shū miàn",
+          "adj",
+          "bằng văn bản"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "总价是…",
+          "vi": "Tổng giá là …",
+          "structure": "总价是 + số",
+          "usage": "Nêu giá rõ."
+        },
+        {
+          "en": "这个价格已经包含…",
+          "vi": "Giá này đã bao gồm …",
+          "structure": "这个价格已经包含 + 项目",
+          "usage": "已经包含 = đã gồm."
+        },
+        {
+          "en": "如果加…要另算额外费用",
+          "vi": "Nếu thêm … tính phí riêng",
+          "structure": "如果加 + 服务，要另算额外费用",
+          "usage": "另算 = tính riêng."
+        },
+        {
+          "en": "我稍后发书面报价给您…",
+          "vi": "Tôi gửi báo giá bằng văn bản sau",
+          "structure": "我稍后发书面报价给您",
+          "usage": "书面报价 = báo giá chính thức."
+        }
+      ],
+      "dialogue": [
+        "这个项目大概多少钱？",
+        "总价是两千五百美元。",
+        "包括什么？",
+        "这个价格已经包含三版设计和两次修改。",
+        "如果要加动画呢？",
+        "如果加动画要另算额外费用，按秒计费。",
+        "发我明细吧。",
+        "预算，好。我稍后发书面报价给您确认。"
+      ],
+      "roleplay": [
+        "问预算的{a_person}",
+        "Nêu tổng giá, phần bao gồm, phí phát sinh và hứa gửi báo giá bằng văn bản; dùng đủ 4 mẫu câu của bài",
+        "我们预算有限。这套{work}大概什么价位？"
+      ]
+    },
+    {
+      "title": "复习：团队协作、更新与变更",
+      "words": [
+        [
+          "分工",
+          "fēn gōng",
+          "n",
+          "phân công"
+        ],
+        [
+          "同步",
+          "tóng bù",
+          "v",
+          "cập nhật, đồng bộ"
+        ],
+        [
+          "变更单",
+          "biàn gēng dān",
+          "n",
+          "phiếu thay đổi"
+        ],
+        [
+          "上线",
+          "shàng xiàn",
+          "v",
+          "ra mắt, đăng"
+        ],
+        [
+          "复盘",
+          "fù pán",
+          "v",
+          "rút kinh nghiệm"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "先说一下今天的分工…",
+          "vi": "Nói phân công hôm nay trước",
+          "structure": "先说一下今天的分工",
+          "usage": "先 = làm trước."
+        },
+        {
+          "en": "我同步一下最新进度…",
+          "vi": "Tôi cập nhật tiến độ mới nhất",
+          "structure": "我同步一下最新进度",
+          "usage": "同步 = update team."
+        },
+        {
+          "en": "客户刚签了变更单…",
+          "vi": "Khách vừa ký phiếu đổi",
+          "structure": "客户刚签了变更单",
+          "usage": "刚…了 = vừa mới."
+        },
+        {
+          "en": "上线前我们快速复盘一下…",
+          "vi": "Trước go-live họp rút kinh nghiệm nhanh",
+          "structure": "上线前我们快速复盘一下",
+          "usage": "复盘 = retrospective."
+        }
+      ],
+      "dialogue": [
+        "早会开始吧。",
+        "先说一下今天的分工：我负责终稿，阿强做动效。",
+        "客户那边呢？",
+        "我同步一下最新进度：主视觉已批，在等法务。",
+        "有变动吗？",
+        "有。客户刚签了变更单，口号要改。",
+        "今天能上线吗？",
+        "文案两点前到位的话，上线前我们快速复盘一下就行。"
+      ],
+      "roleplay": [
+        "团队早会的{a_person}",
+        "Phân công, cập nhật, báo đổi và họp rút kinh nghiệm; dùng đủ 4 mẫu câu của bài",
+        "九点站会。说说分工和最新情况。"
+      ]
+    },
+    {
+      "title": "用简单的话说明你的想法",
+      "words": [
+        [
+          "换句话说",
+          "huàn jù huà shuō",
+          "phr",
+          "nói cách khác"
+        ],
+        [
+          "比方",
+          "bǐ fang",
+          "n",
+          "ví dụ, ví von"
+        ],
+        [
+          "通俗",
+          "tōng sú",
+          "adj",
+          "dễ hiểu"
+        ],
+        [
+          "重点",
+          "zhòng diǎn",
+          "n",
+          "trọng tâm"
+        ],
+        [
+          "听懂",
+          "tīng dǒng",
+          "v",
+          "hiểu, nghe hiểu"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "简单说就是…",
+          "vi": "Nói ngắn gọn là …",
+          "structure": "简单说就是 + 核心",
+          "usage": "简单说 giản lược thuật ngữ."
+        },
+        {
+          "en": "打个比方，就像…",
+          "vi": "Ví dụ như …",
+          "structure": "打个比方，就像 + 比喻",
+          "usage": "比方 giúp người không chuyên hiểu."
+        },
+        {
+          "en": "重点是…",
+          "vi": "Trọng tâm là …",
+          "structure": "重点是 + 一点",
+          "usage": "重点 nhấn một ý."
+        },
+        {
+          "en": "您听懂了吗…？",
+          "vi": "Anh/chị hiểu chưa?",
+          "structure": "您听懂了吗？",
+          "usage": "听懂 = hiểu đủ để quyết."
+        }
+      ],
+      "dialogue": [
+        "这个动态图形什么意思？",
+        "换句话说，简单说就是数据在流动，不是乱动。",
+        "能举个例子吗？",
+        "打个比方，就像一下",
+        "客户要突出什么？",
+        "通俗，重点是增长稳定，不是炫技。",
+        "哦，明白了。",
+        "我说明白了吗？您听懂了吗？"
+      ],
+      "roleplay": [
+        "不太懂创意的{a_person}",
+        "Giải thích ý tưởng bằng ví von, nêu trọng tâm và kiểm tra hiểu; dùng đủ 4 mẫu câu của bài",
+        "我对动态图形不熟。能用大白话讲讲吗？"
+      ]
+    },
+    {
+      "title": "安抚不满的{person}",
+      "words": [
+        [
+          "理解",
+          "lǐ jiě",
+          "v",
+          "hiểu, thông cảm"
+        ],
+        [
+          "不满",
+          "bù mǎn",
+          "adj",
+          "bất mãn"
+        ],
+        [
+          "尽快",
+          "jǐn kuài",
+          "adv",
+          "sớm nhất có thể"
+        ],
+        [
+          "补救",
+          "bǔ jiù",
+          "v",
+          "khắc phục"
+        ],
+        [
+          "跟进",
+          "gēn jìn",
+          "v",
+          "theo dõi tiếp"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我理解您的不满…",
+          "vi": "Tôi hiểu sự bất mãn của anh/chị",
+          "structure": "我理解您的不满",
+          "usage": "Thừa nhận cảm xúc trước."
+        },
+        {
+          "en": "我们尽快给您一个补救方案…",
+          "vi": "Chúng tôi sớm đưa phương án khắc phục",
+          "structure": "我们尽快给您一个补救方案",
+          "usage": "尽快 + 方案."
+        },
+        {
+          "en": "今天下班前我会跟您同步进展…",
+          "vi": "Trước tan làm hôm nay tôi cập nhật",
+          "structure": "今天下班前我会跟您同步进展",
+          "usage": "跟您同步 = báo cho bạn."
+        },
+        {
+          "en": "还有什么我们可以马上做的…？",
+          "vi": "Còn gì làm ngay được không?",
+          "structure": "还有什么我们可以马上做的？",
+          "usage": "马上 = ngay lập tức."
+        }
+      ],
+      "dialogue": [
+        "颜色完全不对，我们很不满意。",
+        "跟进，我理解您的不满，这版没达到您要的温暖感。",
+        "那怎么办？",
+        "我们尽快给您一个补救方案，今晚调一版新配色。",
+        "我要知道进展。",
+        "今天下班前我会跟您同步进展，发预览链接。",
+        "别再拖了。",
+        "明白。还有什么我们可以马上做的？比如先改主海报？"
+      ],
+      "roleplay": [
+        "很不高兴的{a_person}",
+        "Thông cảm, hứa khắc phục nhanh, hẹn cập nhật và hỏi việc làm ngay; dùng đủ 4 mẫu câu của bài",
+        "这版完全不行，我们很不满意。你们打算怎么办？"
+      ]
+    },
+    {
+      "title": "获得最终批准",
+      "words": [
+        [
+          "批准",
+          "pī zhǔn",
+          "v",
+          "phê duyệt"
+        ],
+        [
+          "签字",
+          "qiān zì",
+          "v",
+          "ký tên"
+        ],
+        [
+          "存档",
+          "cún dàng",
+          "v",
+          "lưu hồ sơ"
+        ],
+        [
+          "生效",
+          "shēng xiào",
+          "v",
+          "có hiệu lực"
+        ],
+        [
+          "无异议",
+          "wú yì yì",
+          "phr",
+          "không có ý kiến trái"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "如果您没有异议，我们就按这版执行…",
+          "vi": "Nếu không có ý kiến, làm theo bản này",
+          "structure": "如果您没有异议，我们就按这版执行",
+          "usage": "没有异议 = không phản đối."
+        },
+        {
+          "en": "请您邮件签字批准…",
+          "vi": "Nhờ ký duyệt qua email",
+          "structure": "请您邮件签字批准",
+          "usage": "邮件签字 = approve bằng thư."
+        },
+        {
+          "en": "批准后我们会存档并交付…",
+          "vi": "Sau duyệt lưu hồ sơ và bàn giao",
+          "structure": "批准后我们会存档并交付",
+          "usage": "后 = sau khi."
+        },
+        {
+          "en": "从明天起设计正式生效…",
+          "vi": "Từ mai thiết kế có hiệu lực",
+          "structure": "从明天起设计正式生效",
+          "usage": "生效 = go live."
+        }
+      ],
+      "dialogue": [
+        "这是最后一版，可以定了吗？",
+        "无异议，如果您没有异议，我们就按这版执行今天",
+        "那可以执行吗？",
+        "请您邮件签字批准一下",
+        "需要我做什么？",
+        "批准后我们会存档并交付这样",
+        "之后呢？",
+        "从明天起设计正式生效好的"
+      ],
+      "roleplay": [
+        "要最终签字的人",
+        "Xin phê duyệt, hướng dẫn ký email, nói lưu hồ sơ và ngày hiệu lực; dùng đủ 4 mẫu câu của bài",
+        "这是最后一版。能定稿吗？我需要做什么？"
+      ]
+    },
+    {
+      "title": "交付最终作品",
+      "words": [
+        [
+          "源文件",
+          "yuán wén jiàn",
+          "n",
+          "file nguồn"
+        ],
+        [
+          "使用说明",
+          "shǐ yòng shuō míng",
+          "n",
+          "hướng dẫn sử dụng"
+        ],
+        [
+          "授权",
+          "shòu quán",
+          "n",
+          "quyền sử dụng"
+        ],
+        [
+          "打包",
+          "dǎ bāo",
+          "v",
+          "đóng gói file"
+        ],
+        [
+          "保修",
+          "bǎo xiū",
+          "n",
+          "hỗ trợ sau bàn giao"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我把所有文件打包在…里了",
+          "vi": "Tôi đóng gói mọi file trong …",
+          "structure": "我把所有文件打包在 + 链接 / 文件夹 + 里了",
+          "usage": "把字句 + 了 = đã xong."
+        },
+        {
+          "en": "里面有使用说明…",
+          "vi": "Bên trong có hướng dẫn",
+          "structure": "里面有使用说明",
+          "usage": "里面 = bên trong gói."
+        },
+        {
+          "en": "授权范围在合同里写清楚了…",
+          "vi": "Phạm vi quyền ghi trong hợp đồng",
+          "structure": "授权范围在合同里写清楚了",
+          "usage": "写清楚 = ghi rõ."
+        },
+        {
+          "en": "四周内有免费小修改保修…",
+          "vi": "Bốn tuần sửa nhỏ miễn phí",
+          "structure": "四周内有免费小修改保修",
+          "usage": "保修 = support sau bàn giao."
+        }
+      ],
+      "dialogue": [
+        "可以正式拿文件了吗？",
+        "源文件，可以。我把所有文件打包在共享文件夹里了。",
+        "都有什么？",
+        "里面有使用说明和各尺寸导出图。",
+        "版权问题呢？",
+        "授权范围在合同里写清楚了，网络和印刷都能用。",
+        "之后要改呢？",
+        "四周内有免费小修改保修，写信给我们就行。"
+      ],
+      "roleplay": [
+        "要收最终文件的{a_person}",
+        "Bàn giao gói file, hướng dẫn, quyền dùng và hỗ trợ sau; dùng đủ 4 mẫu câu của bài",
+        "项目结束了。请正式交付文件并说说以后怎么联系你们改小地方。"
+      ]
+    },
+    {
+      "title": "创意活动中的闲聊",
+      "words": [
+        [
+          "展览",
+          "zhǎn lǎn",
+          "n",
+          "triển lãm"
+        ],
+        [
+          "触动",
+          "chù dòng",
+          "v",
+          "chạm vào, cảm động / truyền cảm hứng"
+        ],
+        [
+          "结识",
+          "jié shí",
+          "v",
+          "làm quen"
+        ],
+        [
+          "同行",
+          "tóng háng",
+          "n",
+          "đồng nghiệp ngành"
+        ],
+        [
+          "交换",
+          "jiāo huàn",
+          "v",
+          "trao đổi"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "您也是来看展览的吗…？",
+          "vi": "Anh/chị cũng đến xem triển lãm à?",
+          "structure": "您也是来看展览的吗？",
+          "usage": "也是…吗 mở small talk."
+        },
+        {
+          "en": "我做…，主要做…",
+          "vi": "Tôi làm …, chủ yếu …",
+          "structure": "我做 + 行业，主要做 + 方向",
+          "usage": "主要做 nêu chuyên môn."
+        },
+        {
+          "en": "今天有什么特别触动您…？",
+          "vi": "Hôm nay điều gì chạm vào anh/chị?",
+          "structure": "今天有什么特别触动您？",
+          "usage": "触动 = ấn tượng / cảm hứng sâu."
+        },
+        {
+          "en": "我们交换一下名片吧…",
+          "vi": "Trao đổi danh thiếp nhé",
+          "structure": "我们交换一下名片吧",
+          "usage": "吧 kết lời thân thiện."
+        }
+      ],
+      "dialogue": [
+        "这个展区人很多。",
+        "是啊。您也是来看展览的吗？",
+        "对，第一次来这个展。您呢？",
+        "我做品牌设计，主要做快消包装。",
+        "有趣。今天有什么特别触动您？",
+        "结识，今天有什么特别触动您这样？",
+        "我也是同行，聊得挺开心。",
+        "那我们交换一下名片吧，保持联系。"
+      ],
+      "roleplay": [
+        "创意活动上的人",
+        "Small talk: hỏi mục đích, giới thiệu việc, nói cảm hứng và đổi danh thiếp; dùng đủ 4 mẫu câu của bài",
+        "第一次来这个展吧？您也是设计师吗？"
+      ]
+    },
+    {
+      "title": "谈论过往项目",
+      "words": [
+        [
+          "案例",
+          "àn lì",
+          "n",
+          "dự án mẫu, case"
+        ],
+        [
+          "成效",
+          "chéng xiào",
+          "n",
+          "kết quả, hiệu quả"
+        ],
+        [
+          "挑战",
+          "tiǎo zhàn",
+          "n",
+          "thử thách"
+        ],
+        [
+          "经验",
+          "jīng yàn",
+          "n",
+          "kinh nghiệm"
+        ],
+        [
+          "借鉴",
+          "jiè jiàn",
+          "v",
+          "tham khảo"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "去年我们给…做过一个案例",
+          "vi": "Năm ngoài chúng tôi làm case cho …",
+          "structure": "去年我们给 + 客户 + 做过一个案例",
+          "usage": "做过 = đã làm."
+        },
+        {
+          "en": "最大的挑战是…",
+          "vi": "Thử thách lớn nhất là …",
+          "structure": "最大的挑战是 + 问题",
+          "usage": "最大 + 挑战."
+        },
+        {
+          "en": "最后成效是…",
+          "vi": "Kết quả cuối là …",
+          "structure": "最后成效是 + 数字 / 结果",
+          "usage": "成效 = outcome."
+        },
+        {
+          "en": "新项目可以借鉴那次的经验…",
+          "vi": "Dự án mới có thể tham khảo kinh nghiệm đó",
+          "structure": "新项目可以借鉴那次的经验",
+          "usage": "借鉴经验 = học từ dự án cũ."
+        }
+      ],
+      "dialogue": [
+        "你们做过类似校园活动吗？",
+        "做过。去年我们给阳光大学做过一个案例。",
+        "难在哪？",
+        "最大的挑战是时间紧，还要多套海报统一风格。",
+        "结果怎样？",
+        "最后成效是报名多了三成，客户很满意。",
+        "太好了。这次也能参考吗？",
+        "可以。新项目可以借鉴那次的经验，流程更顺。"
+      ],
+      "roleplay": [
+        "问过往作品的{a_person}",
+        "Kể case cũ: thách thức, kết quả và liên hệ dự án mới; dùng đủ 4 mẫu câu của bài",
+        "我们想做校园活动。你们以前做过类似吗？"
+      ]
+    },
+    {
+      "title": "复习：说明、批准与交付",
+      "words": [
+        [
+          "演示",
+          "yǎn shì",
+          "v",
+          "trình diễn, demo"
+        ],
+        [
+          "定稿",
+          "dìng gǎo",
+          "v",
+          "chốt bản cuối"
+        ],
+        [
+          "移交",
+          "yí jiāo",
+          "v",
+          "bàn giao"
+        ],
+        [
+          "清单",
+          "qīng dān",
+          "n",
+          "danh sách"
+        ],
+        [
+          "收尾",
+          "shōu wěi",
+          "v",
+          "kết thúc, hoàn tất"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我先快速演示终稿…",
+          "vi": "Tôi demo nhanh bản cuối",
+          "structure": "我先快速演示终稿",
+          "usage": "先 = làm trước."
+        },
+        {
+          "en": "如果没问题我们就定稿…",
+          "vi": "Không có vấn đề thì chốt",
+          "structure": "如果没问题我们就定稿",
+          "usage": "定稿 = finalize."
+        },
+        {
+          "en": "定稿后我会移交完整清单…",
+          "vi": "Sau chốt bàn giao danh sách đủ",
+          "structure": "定稿后我会移交完整清单",
+          "usage": "移交 = hand over."
+        },
+        {
+          "en": "今天我们把项目收尾…",
+          "vi": "Hôm nay kết thúc dự án",
+          "structure": "今天我们把项目收尾",
+          "usage": "收尾 = wrap up."
+        }
+      ],
+      "dialogue": [
+        "客户在线了，开始吧。",
+        "我先快速演示终稿，主要改了三处。",
+        "看起来不错。",
+        "如果没问题我们就定稿，我发确认邮件。",
+        "可以定。文件呢？",
+        "定稿后我会移交完整清单和所有源文件。",
+        "谢谢。",
+        "好。今天我们把项目收尾，辛苦了。"
+      ],
+      "roleplay": [
+        "复盘交付流程的{a_person}",
+        "Demo, chốt, bàn giao danh sách và kết dự án; dùng đủ 4 mẫu câu của bài",
+        "客户到了。请走完：演示、批准、交文件。"
+      ]
+    },
+    {
+      "title": "在压力下挽救项目",
+      "words": [
+        [
+          "加班",
+          "jiā bān",
+          "v",
+          "làm thêm giờ"
+        ],
+        [
+          "停课",
+          "tíng kè",
+          "v",
+          "tạm dừng việc khác"
+        ],
+        [
+          "加班通宵",
+          "jiā bān tōng xiāo",
+          "phr",
+          "thức đêm làm"
+        ],
+        [
+          "挽救",
+          "wǎn jiù",
+          "v",
+          "cứu vãn"
+        ],
+        [
+          "背水一战",
+          "bèi shuǐ yī zhàn",
+          "phr",
+          "quyết tâm làm hết sức"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "情况紧急，我们得…",
+          "vi": "Khẩn, chúng ta phải …",
+          "structure": "情况紧急，我们得 + 行动",
+          "usage": "得 = phải."
+        },
+        {
+          "en": "我建议今晚加班通宵赶出来…",
+          "vi": "Đề xuất đêm nay làm suốt",
+          "structure": "我建议今晚加班通宵赶出来",
+          "usage": "赶出来 = kịp hoàn thành."
+        },
+        {
+          "en": "其他任务先停课两天…",
+          "vi": "Việc khác tạm dừng hai ngày",
+          "structure": "其他任务先停课两天",
+          "usage": "停课 = pause other work."
+        },
+        {
+          "en": "这是背水一战，但我们能挽救…",
+          "vi": "Quyết tâm nhưng cứu được",
+          "structure": "这是背水一战，但我们能挽救",
+          "usage": "能挽救 = cứu vãn được."
+        }
+      ],
+      "dialogue": [
+        "发布会还有二十小时，物料还没齐。",
+        "情况紧急，我们得今天",
+        "来得及吗？",
+        "我建议今晚加班通宵赶出来主视觉和视频。",
+        "别的客户呢？",
+        "其他任务先停课两天，全力这个项目。",
+        "风险很大。",
+        "这是背水一战，但我们能挽救好的"
+      ],
+      "roleplay": [
+        "项目要黄的{a_person}",
+        "Đề xuất OT, dừng việc khác, cứu deadline; dùng đủ 4 mẫu câu của bài",
+        "明天就要发布，设计还没好。还有救吗？"
+      ]
+    },
+    {
+      "title": "期末：完整的创意项目对话",
+      "words": [
+        [
+          "任务书",
+          "rèn wù shū",
+          "n",
+          "bản brief / yêu cầu"
+        ],
+        [
+          "迭代",
+          "dié dài",
+          "v",
+          "lặp, chỉnh từng vòng"
+        ],
+        [
+          "终版",
+          "zhōng bǎn",
+          "n",
+          "bản cuối"
+        ],
+        [
+          "经验谈",
+          "jīng yàn tán",
+          "n",
+          "bài học kinh nghiệm"
+        ],
+        [
+          "下次",
+          "xià cì",
+          "n",
+          "lần sau"
+        ]
+      ],
+      "frames": [
+        {
+          "en": "我们从任务书开始回顾…",
+          "vi": "Bắt đầu ôn từ brief",
+          "structure": "我们从任务书开始回顾",
+          "usage": "回顾 = review toàn bộ."
+        },
+        {
+          "en": "中间经过三轮迭代…",
+          "vi": "Giữa có ba vòng chỉnh",
+          "structure": "中间经过三轮迭代",
+          "usage": "迭代 = iteration."
+        },
+        {
+          "en": "终版昨天已经上线…",
+          "vi": "Bản cuối đã lên hôm qua",
+          "structure": "终版昨天已经上线",
+          "usage": "已经上线 = đã go-live."
+        },
+        {
+          "en": "下次我们可以把流程再缩短…",
+          "vi": "Lần sau rút ngắn quy trình",
+          "structure": "下次我们可以把流程再缩短",
+          "usage": "把流程缩短 = rút quy trình."
+        }
+      ],
+      "dialogue": [
+        "项目结束了，一起复盘吧。",
+        "好。我们从任务书开始回顾，目标是年轻妈妈。",
+        "后来呢？",
+        "中间经过三轮迭代，颜色和文案都调过。",
+        "现在状态？",
+        "终版昨天已经上线，数据还不错。",
+        "学到了什么？",
+        "这是很好的经验谈。下次我们可以把流程再缩短。"
+      ],
+      "roleplay": [
+        "一起做项目复盘的{a_person}",
+        "Kể trọn dự án: brief, chỉnh sửa, go-live và bài học; dùng đủ 4 mẫu câu của bài",
+        "发布会成功了。用中文从头到尾复盘这个项目吧。"
+      ]
+    }
+  ]
+}

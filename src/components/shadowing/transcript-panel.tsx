@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { CueTiming } from "@/domain/shadowing/cues";
 import { scoreTone, type ShadowingGrade } from "@/domain/shadowing/scoring";
 import type { TranscriptLine } from "@/domain/shadowing/transcript";
-import type { LineAnnotation } from "@/domain/shadowing/types";
+import type { LineAnnotation, ShadowingLanguage } from "@/domain/shadowing/types";
 import { KaraokeText } from "./karaoke-text";
 import { AlignedTranscript, TONE_BADGE } from "./shadowing-result";
 import type { YoutubePlayer } from "./use-youtube-player";
@@ -16,6 +16,7 @@ const TEXT_CLASS: Record<FontSize, string> = { sm: "text-sm", base: "text-[15px]
 export type SentenceResult = { grade: ShadowingGrade; url: string | null };
 
 type Props = {
+  language: ShadowingLanguage;
   lines: TranscriptLine[];
   cues: CueTiming[];
   annotations: LineAnnotation[] | null;
@@ -89,7 +90,7 @@ export function TranscriptPanel(p: Props) {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          {p.annotations && <Toggle label="IPA" on={p.showIpa} onClick={p.onToggleIpa} />}
+          {p.annotations && <Toggle label={p.language === "zh" ? "Pinyin" : "IPA"} on={p.showIpa} onClick={p.onToggleIpa} />}
           <div className="inline-flex items-center rounded-xl border-[1.5px] border-black bg-white p-0.5" role="group" aria-label="Cỡ chữ">
             <button
               type="button"

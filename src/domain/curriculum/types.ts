@@ -111,5 +111,7 @@ export type Member = {
   /** Mandarin job title for Chinese lessons; falls back to `job` when absent. */
   jobZh?: string;
   vars?: Record<string, string>;
+  /** Mandarin overrides for cluster vars (used only when learning_language is zh). */
+  varsZh?: Record<string, string>;
   people?: Partial<Record<Audience, [en: string, vi: string]>>;
 };
