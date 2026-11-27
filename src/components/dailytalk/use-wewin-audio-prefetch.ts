@@ -2,50 +2,68 @@
 
 import { useEffect, useState } from "react";
 
+function apiUrl(lessonId: string, i: number) {
+  return `/api/audio/wewin?lesson=${encodeURIComponent(lessonId)}&line=${i}`;
+}
+
 /**
- * Prefetch every dialogue line as a blob URL so playAll has no per-line network wait.
- * Revokes blobs on unmount / lesson change.
+ * Warm every dialogue line for playAll.
+ * Uses HTMLAudioElement (not fetch→blob) so 302 redirects to R2 need no CORS.
  */
 export function useWeWinAudioPrefetch(lessonId: string, lineCount: number, seedUrls: (string | null)[]) {
-  const [urls, setUrls] = useState<(string | null)[]>(() => seedUrls.map((u) => u ?? null));
-  const [ready, setReady] = useState(() => seedUrls.length > 0 && seedUrls.every(Boolean));
+  const [urls, setUrls] = useState<(string | null)[]>(() =>
+    Array.from({ length: lineCount }, (_, i) => seedUrls[i] ?? apiUrl(lessonId, i)),
+  );
+  const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    const created: string[] = [];
-    const next: (string | null)[] = Array.from({ length: lineCount }, (_, i) => seedUrls[i] ?? null);
+    const next = Array.from({ length: lineCount }, (_, i) => seedUrls[i] ?? apiUrl(lessonId, i));
+    const audios: HTMLAudioElement[] = [];
 
     setUrls(next);
-    setProgress(next.filter(Boolean).length);
-    setReady(next.length > 0 && next.every(Boolean));
+    setProgress(0);
+    setReady(false);
 
-    async function load(i: number) {
-      if (next[i]) return;
-      const res = await fetch(`/api/audio/wewin?lesson=${encodeURIComponent(lessonId)}&line=${i}`);
-      if (!res.ok) throw new Error(`Audio câu ${i + 1} lỗi (${res.status}).`);
-      const blob = await res.blob();
-      if (cancelled) return;
-      const url = URL.createObjectURL(blob);
-      created.push(url);
-      next[i] = url;
-      setUrls([...next]);
-      setProgress(next.filter(Boolean).length);
+    function warm(i: number) {
+      const url = next[i];
+      if (!url) return Promise.resolve();
+      return new Promise<void>((resolve) => {
+        const audio = new Audio();
+        audios.push(audio);
+        audio.preload = "auto";
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          audio.removeEventListener("canplaythrough", done);
+          audio.removeEventListener("loadeddata", done);
+          audio.removeEventListener("error", done);
+          resolve();
+        };
+        audio.addEventListener("canplaythrough", done);
+        audio.addEventListener("loadeddata", done);
+        audio.addEventListener("error", done);
+        audio.src = url;
+        audio.load();
+      }).then(() => {
+        if (cancelled) return;
+        setProgress((p) => p + 1);
+      });
     }
 
     void (async () => {
-      try {
-        // Warm all lines in parallel (cached clips stay cheap; missing ones generate once).
-        await Promise.all(Array.from({ length: lineCount }, (_, i) => load(i)));
-        if (!cancelled) setReady(true);
-      } catch {
-        if (!cancelled) setReady(next.some(Boolean));
-      }
+      await Promise.all(Array.from({ length: lineCount }, (_, i) => warm(i)));
+      if (!cancelled) setReady(true);
     })();
 
     return () => {
       cancelled = true;
-      created.forEach((u) => URL.revokeObjectURL(u));
+      for (const audio of audios) {
+        audio.removeAttribute("src");
+        audio.load();
+      }
     };
     // Only re-run when the lesson identity changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- seedUrls is initial snapshot

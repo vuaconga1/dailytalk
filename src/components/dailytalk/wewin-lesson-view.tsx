@@ -56,8 +56,8 @@ export function WeWinLessonView({ lesson, serverAudio, lineUrls, annotations }: 
   const k = useKaraoke({
     lessonId: lesson.id,
     lines,
-    // Prefer blob URLs from prefetch; fall back to API only if a line is still null.
-    serverAudio: serverAudio || prefetch.progress > 0,
+    // Prefetch warms same-origin / R2 URLs via Audio (no fetch/CORS); null falls back to lineAudioUrl.
+    serverAudio: serverAudio || prefetch.progress > 0 || prefetch.urls.some(Boolean),
     lineUrls: prefetch.urls,
     lineAudioUrl,
     lineGender,
