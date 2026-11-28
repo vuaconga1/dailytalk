@@ -96,6 +96,9 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
     );
   }
 
+  const selectedPlan = payment ? PLANS.find((p) => p.id === payment.planId) : undefined;
+  const testCharge = Boolean(payment && selectedPlan && selectedPlan.amount !== payment.amount);
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="card">
@@ -149,6 +152,12 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
         )}
         {payment?.qrUrl && payment.bank && (
           <>
+            {testCharge && selectedPlan && (
+              <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                Chế độ test: QR chỉ yêu cầu {formatVnd(payment.amount)}. Sau khi nhận tiền, hệ thống vẫn kích hoạt{" "}
+                <b>{selectedPlan.label}</b> ({selectedPlan.days} ngày).
+              </p>
+            )}
             {/* eslint-disable-next-line @next/next/no-img-element -- remote VietQR image, sized by the service */}
             <img
               src={payment.qrUrl}

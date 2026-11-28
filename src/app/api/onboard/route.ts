@@ -57,5 +57,8 @@ export const POST = authedRoute(async (req, user) => {
     if (!count) throw new Problem("Lộ trình đã được tạo.", 409);
   }
   if (profile.reminders) await enqueueStudyReminder(user.id);
-  return json({ ok: true });
+  // Payment on: LEAD goes to QR checkout. Payment off: already activated above → show roadmap.
+  const next =
+    PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo ? "/payment" : "/onboarding/result";
+  return json({ ok: true, next });
 });

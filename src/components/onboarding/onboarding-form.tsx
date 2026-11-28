@@ -171,8 +171,9 @@ export function OnboardingForm({
     setBusy(true);
     setError("");
     try {
-      const { next } = await api<{ next: string }>("/api/onboard", form);
-      router.replace(next);
+      const { next } = await api<{ next?: string }>("/api/onboard", form);
+      const dest = typeof next === "string" && next.startsWith("/") ? next : "/onboarding/result";
+      router.replace(dest);
       router.refresh();
     } catch (err) {
       setError(errorMessage(err));

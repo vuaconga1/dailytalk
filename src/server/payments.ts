@@ -33,6 +33,18 @@ function bankConfig() {
   return { bankId, accountNo, accountName, name: env("PAYMENT_BANK_NAME") || bankId };
 }
 
+/**
+ * Optional test override: PAYMENT_TEST_AMOUNT=1000 makes the QR ask for 1.000 đ
+ * while still granting the selected plan (e.g. gói 99k) on webhook match.
+ */
+function chargeAmount(planAmount: number): number {
+  const raw = env("PAYMENT_TEST_AMOUNT");
+  if (!raw) return planAmount;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n <= 0) return planAmount;
+  return n;
+}
+
 /** VietQR (NAPAS 247) image: banking apps fill in account, amount and message when scanned. */
 function qrUrl(bank: NonNullable<ReturnType<typeof bankConfig>>, p: Pick<Payment, "amount" | "code">): string {
   const params = new URLSearchParams({ amount: String(p.amount), addInfo: p.code, accountName: bank.accountName });
@@ -69,15 +81,16 @@ function newCode(): string {
 export async function openPayment(userId: string, planId: unknown): Promise<Payment> {
   const plan = planOf(planId);
   if (!plan) throw new Problem("Gói học không hợp lệ.");
+  const amount = chargeAmount(plan.amount);
   const pending = await prisma.payment.findFirst({
-    where: { userId, planId: plan.id, amount: plan.amount, status: "PENDING" },
+    where: { userId, planId: plan.id, amount, status: "PENDING" },
     orderBy: { createdAt: "desc" },
   });
   if (pending) return pending;
   for (let i = 0; ; i++) {
     try {
       return await prisma.payment.create({
-        data: { userId, code: newCode(), planId: plan.id, days: plan.days, amount: plan.amount },
+        data: { userId, code: newCode(), planId: plan.id, days: plan.days, amount },
       });
     } catch (error) {
       const duplicate = error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
