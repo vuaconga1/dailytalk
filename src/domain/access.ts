@@ -48,7 +48,10 @@ export const PERMISSIONS = {
   viewNotifications: ["CONSULTANT", "ADMIN"],
   manageStaff: ["ADMIN"],
   createAccounts: ["ADMIN"],
-  manageSettings: ["ADMIN"],
+  /** Hard-delete learner rows from the database (irreversible). */
+  deleteAccounts: ["ADMIN"],
+  /** Login/logout and admin action history. */
+  viewActivity: ["ADMIN"],
   runJobs: ["ADMIN"],
 } satisfies Record<string, Role[]>;
 
@@ -79,6 +82,15 @@ export function hasActiveAccess(user: Learner, now = new Date()): boolean {
   if (user.status === "PAUSED" || (PAYMENT_ENABLED && user.status === "LEAD")) return false;
   if (user.status === "EXPIRED" && user.accessEndsAt && user.accessEndsAt <= now) return false;
   return !user.accessEndsAt || user.accessEndsAt > now;
+}
+
+/**
+ * Shadowing + DailyTalk practice rooms.
+ * Free-trial (LEAD) learners may use them; paused/expired accounts stay blocked.
+ */
+export function canUsePracticeRooms(user: Learner, now = new Date()): boolean {
+  if (isTrial(user)) return true;
+  return hasActiveAccess(user, now);
 }
 
 /** Whole days of access left (0 once ended), or null for an account without an end date. */

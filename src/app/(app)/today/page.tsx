@@ -47,7 +47,7 @@ export default async function TodayPage() {
 
       {trial && !attempt.locked && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-black bg-gold-soft px-5 py-3.5 text-sm font-medium text-navy">
-          <span className="min-w-0">Bạn đang học thử miễn phí {TRIAL_STUDY_DAYS} buổi. Thanh toán để mở toàn bộ lộ trình 30 ngày và phòng luyện shadowing.</span>
+          <span className="min-w-0">Bạn đang học thử miễn phí {TRIAL_STUDY_DAYS} buổi — Shadowing và DailyTalk đã mở. Thanh toán để mở toàn bộ lộ trình 30 ngày.</span>
           <Link href="/payment" className="btn !py-2 text-sm">
             Chọn gói học →
           </Link>

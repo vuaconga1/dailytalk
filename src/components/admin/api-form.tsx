@@ -6,7 +6,7 @@ import { api, errorMessage } from "@/client/api";
 
 type Props = {
   endpoint: string;
-  method?: "POST" | "PATCH";
+  method?: "POST" | "PATCH" | "DELETE";
   /** Merged into the form fields (e.g. ids, action names). */
   extra?: Record<string, unknown>;
   submitLabel: string;

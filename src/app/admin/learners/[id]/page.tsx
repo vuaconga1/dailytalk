@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApiForm } from "@/components/admin/api-form";
+import { DeleteLearnerButton } from "@/components/admin/delete-learner-button";
 import { TermFields } from "@/components/admin/term-fields";
 import { can, daysLeft, PAYMENT_ENABLED } from "@/domain/access";
 import { learnerDetail, staffList } from "@/server/admin";
@@ -26,6 +27,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
   const [learner, staffMembers] = await Promise.all([learnerDetail(id), staffList()]);
   if (!learner) notFound();
   const manage = can(staff.role, "manageLearners");
+  const canDelete = can(staff.role, "deleteAccounts");
   const consultants = staffMembers.filter((s) => s.role === "CONSULTANT" || s.role === "ADMIN");
   const plan = learner.plan as StudyPlan | null;
   const profile = isCurrentProfile(learner.profile) ? learner.profile : null;
@@ -33,7 +35,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
 
   return (
     <section>
-      <Link href="/admin/learners" className="text-sm text-teal">
+      <Link href="/admin?tab=learners" className="text-sm text-teal">
         ← Danh sách học viên
       </Link>
       <div className="mt-3 mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -315,6 +317,10 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
               ))}
             </ul>
           </article>
+
+          {canDelete && !learner.isDemo && (
+            <DeleteLearnerButton id={learner.id} name={learner.name} email={learner.email} variant="card" />
+          )}
         </aside>
       </div>
     </section>

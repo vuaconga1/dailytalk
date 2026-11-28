@@ -1,12 +1,12 @@
 import { getWeWinLesson } from "@/data/wewin-dailytalk";
-import { hasActiveAccess } from "@/domain/access";
+import { canUsePracticeRooms } from "@/domain/access";
 import { Problem } from "@/lib/errors";
 import { authedRoute } from "@/server/http/api";
 import { cachedSpeech, speechResponse, wewinLineAudio } from "@/server/learning/audio";
 
 /** Shared TTS clip for one WeWIN DailyTalk dialogue line (voice follows the speaker). */
 export const GET = authedRoute(async (req, user) => {
-  if (!hasActiveAccess(user)) throw new Problem("Tài khoản chưa được kích hoạt.", 403);
+  if (!canUsePracticeRooms(user)) throw new Problem("DailyTalk tạm khóa với tài khoản này.", 403);
   const id = req.nextUrl.searchParams.get("lesson") ?? "";
   const lineRaw = req.nextUrl.searchParams.get("line") ?? "";
   if (!id || id.length > 80) throw new Problem("Không tìm thấy bài.", 404);

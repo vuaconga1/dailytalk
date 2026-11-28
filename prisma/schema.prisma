@@ -75,6 +75,7 @@ model User {
   notesAbout        StaffNote[]        @relation("NoteLearner")
   notesWritten      StaffNote[]        @relation("NoteAuthor")
   payments          Payment[]
+  activityLogs      ActivityLog[]
 
   @@index([role, status])
   @@index([consultantId])
@@ -216,11 +217,36 @@ model ZaloLinkCode {
   expiresAt DateTime
 }
 
-/// Settings editable from the admin console; they override the matching .env value.
-model AppSetting {
-  key       String   @id
-  value     String
-  updatedAt DateTime @updatedAt
+/// Auth and admin action history for the staff activity console.
+model ActivityLog {
+  id        String         @id @default(cuid())
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// Snapshot so history remains readable after account deletion.
+  userName  String
+  userEmail String
+  action    ActivityAction
+  detail    String?
+  ip        String?
+  createdAt DateTime       @default(now())
+
+  @@index([createdAt])
+  @@index([userId, createdAt])
+  @@index([userName])
+  @@index([userEmail])
+  @@index([action, createdAt])
+}
+
+enum ActivityAction {
+  LOGIN
+  LOGOUT
+  LOGIN_FAILED
+  SESSION_CONFLICT
+  ACCOUNT_CREATED
+  ACCOUNT_DELETED
+  LESSON_STARTED
+  PAYMENT_PAID
+  PACKAGE_ACTIVATED
 }
 
 /// OA access/refresh tokens. Zalo rotates the refresh token on every refresh.

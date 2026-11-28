@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { WeWinLessonView } from "@/components/dailytalk/wewin-lesson-view";
 import { annotateLesson } from "@/data/wewin-dailytalk/annotations";
 import { getWeWinLesson } from "@/data/wewin-dailytalk";
-import { hasActiveAccess } from "@/domain/access";
+import { canUsePracticeRooms } from "@/domain/access";
 import { canGenerateSpeech } from "@/server/ai/config";
 import { requireUser } from "@/server/http/page-guards";
 import { wewinAudioStatus } from "@/server/learning/audio";
@@ -13,7 +13,7 @@ type Props = { params: Promise<{ lessonId: string }> };
 
 export default async function DailyTalkLessonPage({ params }: Props) {
   const user = await requireUser();
-  if (!hasActiveAccess(user)) return <DailyTalkLocked />;
+  if (!canUsePracticeRooms(user)) return <DailyTalkLocked />;
   const { lessonId } = await params;
   const lesson = getWeWinLesson(lessonId);
   if (!lesson) notFound();

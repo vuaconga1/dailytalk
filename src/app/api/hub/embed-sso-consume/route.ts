@@ -69,11 +69,19 @@ export async function GET(request: Request) {
     return NextResponse.redirect(fail, { status: 302, headers: NO_STORE });
   }
 
-  await createHubSsoSession(user.id);
+  const sessionCookie = await createHubSsoSession(user.id);
 
   const target = new URL(ADMIN_LANDING, request.url);
-  return NextResponse.redirect(target.toString(), {
+  const res = NextResponse.redirect(target.toString(), {
     status: 302,
     headers: NO_STORE,
   });
+  res.cookies.set(sessionCookie.name, sessionCookie.value, {
+    httpOnly: sessionCookie.httpOnly,
+    sameSite: sessionCookie.sameSite,
+    secure: sessionCookie.secure,
+    path: sessionCookie.path,
+    maxAge: sessionCookie.maxAge,
+  });
+  return res;
 }

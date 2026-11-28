@@ -13,6 +13,7 @@ import {
 } from "@/domain/payment";
 import { Problem } from "@/lib/errors";
 import { vnDate } from "@/lib/time";
+import { logActivityLater } from "@/server/activity";
 import { prisma } from "@/server/db";
 import { appUrl, enqueueStudyReminder } from "@/server/jobs";
 import { notify } from "@/server/notify";
@@ -117,7 +118,7 @@ export type TransferOutcome = "duplicate" | "unmatched" | "partial" | "paid" | "
 export async function recordTransfer(t: IncomingTransfer): Promise<TransferOutcome> {
   const code = t.content.match(PAYMENT_CODE_PATTERN)?.[0].toUpperCase();
   const now = new Date();
-  let activated: { userId: string; name: string } | null = null;
+  let activated: { userId: string; name: string; packageName: string; amount: number; code: string } | null = null;
   let outcome: TransferOutcome;
   try {
     outcome = await prisma.$transaction(async (tx) => {
@@ -160,7 +161,7 @@ export async function recordTransfer(t: IncomingTransfer): Promise<TransferOutco
           body: `Thanh toán QR ${formatVnd(payment.amount)} (mã ${payment.code}), tự động kích hoạt ${packageName}.`,
         },
       });
-      activated = { userId: user.id, name: user.name };
+      activated = { userId: user.id, name: user.name, packageName, amount: payment.amount, code: payment.code };
       return "paid";
     });
   } catch (error) {
@@ -168,7 +169,12 @@ export async function recordTransfer(t: IncomingTransfer): Promise<TransferOutco
     throw error;
   }
   if (activated) {
-    const { userId, name } = activated as { userId: string; name: string };
+    const { userId, name, packageName, amount, code } = activated;
+    logActivityLater({
+      action: "PAYMENT_PAID",
+      userId,
+      detail: `${packageName} · ${formatVnd(amount)} · mã ${code}`,
+    });
     const todayUrl = `${appUrl()}/today`;
     await notify(
       userId,

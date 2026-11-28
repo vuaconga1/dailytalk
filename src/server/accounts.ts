@@ -4,6 +4,8 @@ import { packageNameOf, planOf, resolveReminderChannels, type ReminderChannel } 
 import { hashPassword, type SessionUser } from "@/server/auth";
 import { Problem } from "@/lib/errors";
 import { prisma } from "@/server/db";
+import { logActivityLater } from "@/server/activity";
+import { deleteUserShadowingRecordings } from "@/server/shadowing/store";
 import { formatVnDate, shiftDays, vnDate, vnNextMidnight } from "@/lib/time";
 import { readCredentials } from "@/app/api/auth/credentials";
 
@@ -111,5 +113,45 @@ export async function createLearner(body: Record<string, unknown>, staff: Sessio
         : "Admin tạo tài khoản.",
     },
   });
+  logActivityLater({
+    action: "ACCOUNT_CREATED",
+    userId: learner.id,
+    userName: learner.name,
+    userEmail: learner.email,
+    detail: `Admin ${staff.name} tạo tài khoản`,
+  });
+  if (term && activated) {
+    logActivityLater({
+      action: "PACKAGE_ACTIVATED",
+      userId: learner.id,
+      userName: learner.name,
+      userEmail: learner.email,
+      detail: `${activated.packageName} · ${term.summary} · bởi ${staff.name}`,
+    });
+  }
   return learner.id;
+}
+
+/**
+ * Permanently removes a non-demo learner and related data.
+ * Cascades cover most tables; R2 recordings and ZaloLinkCode need explicit cleanup.
+ */
+export async function deleteLearner(id: string): Promise<{ id: string; name: string; email: string }> {
+  const learner = await prisma.user.findFirst({
+    where: { id, role: "LEARNER", isDemo: false },
+    select: { id: true, name: true, email: true },
+  });
+  if (!learner) throw new Problem("Không tìm thấy học viên.", 404);
+
+  await deleteUserShadowingRecordings(learner.id);
+  await prisma.zaloLinkCode.deleteMany({ where: { userId: learner.id } });
+  await prisma.user.delete({ where: { id: learner.id } });
+  logActivityLater({
+    action: "ACCOUNT_DELETED",
+    userId: null,
+    userName: learner.name,
+    userEmail: learner.email,
+    detail: `Đã xóa tài khoản ${learner.id}`,
+  });
+  return learner;
 }

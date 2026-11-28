@@ -7,7 +7,11 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function client(): PrismaClient {
-  if (globalForPrisma.prisma) return globalForPrisma.prisma;
+  const existing = globalForPrisma.prisma;
+  // Bust HMR cache when schema gained models the old singleton does not expose.
+  if (existing && typeof (existing as { activityLog?: unknown }).activityLog !== "undefined") {
+    return existing;
+  }
   const connectionString = process.env.DATABASE_URL?.trim();
   if (!connectionString) throw new Error("DATABASE_URL chưa được cấu hình. Xem .env.example.");
   const created = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });

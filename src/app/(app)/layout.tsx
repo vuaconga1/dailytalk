@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const days = user.hasPlan ? await getStreakDays(user.id) : null;
 
   const hasPlan = user.hasPlan;
-  // Show Shadowing / DailyTalk whenever the learner has a plan; pages still gate with hasActiveAccess.
+  // Show Shadowing / DailyTalk whenever the learner has a plan (including trial).
   const showShadowing = hasPlan;
   const showAds = showsSideAds(user);
 

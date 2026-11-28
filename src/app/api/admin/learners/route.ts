@@ -1,6 +1,7 @@
 import { json, readJson, staffRoute } from "@/server/http/api";
-import { consultantFrom, createLearner, packageAndChannels, readTerm, text } from "@/server/accounts";
+import { consultantFrom, createLearner, deleteLearner, packageAndChannels, readTerm, text } from "@/server/accounts";
 import { Problem } from "@/lib/errors";
+import { logActivityLater } from "@/server/activity";
 import { appUrl, enqueueStudyReminder } from "@/server/jobs";
 import { notify } from "@/server/notify";
 import { prisma } from "@/server/db";
@@ -64,7 +65,16 @@ export const PATCH = staffRoute("manageLearners", async (req, staff) => {
   if (!ACTIONS.includes(action)) throw new Problem("Thao tác không hợp lệ.");
   const learner = await prisma.user.findFirst({
     where: { id: String(body.id ?? ""), role: "LEARNER", isDemo: false },
-    select: { id: true, name: true, status: true, accessEndsAt: true, lockAt: true, activatedAt: true, consultantId: true },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      status: true,
+      accessEndsAt: true,
+      lockAt: true,
+      activatedAt: true,
+      consultantId: true,
+    },
   });
   if (!learner) throw new Problem("Không tìm thấy học viên.", 404);
 
@@ -91,6 +101,13 @@ export const PATCH = staffRoute("manageLearners", async (req, staff) => {
       },
     });
     note = `Kích hoạt ${packageName} (${term.summary}).`;
+    logActivityLater({
+      action: "PACKAGE_ACTIVATED",
+      userId: learner.id,
+      userName: learner.name,
+      userEmail: learner.email,
+      detail: `${packageName} · ${term.summary} · bởi ${staff.name}`,
+    });
     const todayUrl = `${appUrl()}/today`;
     await notify(
       learner.id,
@@ -118,4 +135,53 @@ export const PATCH = staffRoute("manageLearners", async (req, staff) => {
     data: { learnerId: learner.id, authorId: staff.id, body: reason ? `${note} ${reason}` : note },
   });
   return json({ ok: true });
+});
+
+const MAX_DELETE_IDS = 50;
+
+function readDeleteIds(body: Record<string, unknown>): string[] {
+  const raw = Array.isArray(body.ids) ? body.ids : body.id != null ? [body.id] : [];
+  const ids = [
+    ...new Set(
+      raw
+        .map((value) => String(value ?? "").trim())
+        .filter((id) => id.length > 0 && id.length <= 64),
+    ),
+  ];
+  if (!ids.length) throw new Problem("Chưa chọn học viên nào.");
+  if (ids.length > MAX_DELETE_IDS) throw new Problem(`Tối đa ${MAX_DELETE_IDS} tài khoản mỗi lần xóa.`);
+  return ids;
+}
+
+/** ADMIN-only hard delete: one id or a batch of ids. */
+export const DELETE = staffRoute("deleteAccounts", async (req) => {
+  const body = await readJson(req);
+  const ids = readDeleteIds(body);
+  const results: Array<{ ok: true; id: string; email: string } | { ok: false; id: string; error: string }> = [];
+
+  for (const id of ids) {
+    try {
+      const deleted = await deleteLearner(id);
+      console.info("admin.deleteLearner", { id: deleted.id, email: deleted.email });
+      results.push({ ok: true, id: deleted.id, email: deleted.email });
+    } catch (error) {
+      if (!(error instanceof Problem)) console.error("admin.deleteLearner", id, error);
+      results.push({
+        ok: false,
+        id,
+        error: error instanceof Problem ? error.message : "Lỗi máy chủ.",
+      });
+    }
+  }
+
+  const deleted = results.filter((r) => r.ok).length;
+  const failed = results.length - deleted;
+  return json({
+    ok: failed === 0,
+    deleted,
+    failed,
+    results,
+    redirect: "/admin?tab=learners",
+    error: failed ? `Đã xóa ${deleted}/${results.length}. ${failed} tài khoản lỗi.` : undefined,
+  });
 });

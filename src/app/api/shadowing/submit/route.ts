@@ -1,4 +1,4 @@
-import { hasActiveAccess } from "@/domain/access";
+import { canUsePracticeRooms } from "@/domain/access";
 import { MAX_ALTERNATIVES_CHARS, MAX_RECORDING_BYTES, STT_PROVIDERS, type SttProvider } from "@/domain/shadowing/types";
 import { Problem } from "@/lib/errors";
 import { authedRoute, json } from "@/server/http/api";
@@ -10,7 +10,7 @@ const MAX_FORM_BYTES = MAX_RECORDING_BYTES + 200_000;
 
 /** "Đọc cả bài": multipart form with the recognized text, recognizer alternatives and the recording. */
 export const POST = authedRoute(async (req, user) => {
-  if (!hasActiveAccess(user)) throw new Problem("Shadowing dành cho học viên đã kích hoạt tài khoản.", 403);
+  if (!canUsePracticeRooms(user)) throw new Problem("Shadowing tạm khóa với tài khoản này.", 403);
   if (Number(req.headers.get("content-length") ?? 0) > MAX_FORM_BYTES) throw new Problem("Bản ghi quá lớn (tối đa 4 MB).", 413);
   let form: FormData;
   try {

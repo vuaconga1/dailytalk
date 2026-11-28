@@ -303,3 +303,12 @@ export async function deleteExercise(id: string): Promise<void> {
   if (attempts.length) await deleteRecordings(attempts);
   await prisma.shadowingExercise.delete({ where: { id } });
 }
+
+/** Deletes R2/DB recording blobs for one learner before cascading their shadowing attempts. */
+export async function deleteUserShadowingRecordings(userId: string): Promise<void> {
+  const attempts = await prisma.shadowingAttempt.findMany({
+    where: { userId, recordingKey: { not: null } },
+    select: { id: true, recordingKey: true },
+  });
+  if (attempts.length) await deleteRecordings(attempts);
+}

@@ -1,14 +1,36 @@
 import "server-only";
 import { vnDate } from "@/lib/time";
 import { prisma } from "@/server/db";
+import { logActivityLater } from "@/server/activity";
 
 /** A start older than this was abandoned; one study session never counts for more. */
 const MAX_SESSION_MS = 2 * 60 * 60 * 1000;
 
-/** Start/continue pressed on /today. Keeps a recent start so going back and forth does not reset the clock. */
-export async function startStudy(attemptId: string): Promise<void> {
+export type StartStudyResult = {
+  started: boolean;
+  day: number;
+  userId: string;
+};
+
+/**
+ * Start/continue pressed on /today. Keeps a recent start so going back and forth does not reset the clock.
+ * Returns whether a new study clock was opened (used to emit activity once per session).
+ */
+export async function startStudy(attemptId: string): Promise<StartStudyResult | null> {
+  const attempt = await prisma.attempt.findUnique({
+    where: { id: attemptId },
+    select: { id: true, day: true, userId: true, completed: true, studyStartedAt: true },
+  });
+  if (!attempt || attempt.completed) return null;
+
   const now = new Date();
-  await prisma.attempt.updateMany({
+  const stale =
+    !attempt.studyStartedAt || attempt.studyStartedAt.getTime() < now.getTime() - MAX_SESSION_MS;
+  if (!stale) {
+    return { started: false, day: attempt.day, userId: attempt.userId };
+  }
+
+  const { count } = await prisma.attempt.updateMany({
     where: {
       id: attemptId,
       completed: false,
@@ -16,6 +38,16 @@ export async function startStudy(attemptId: string): Promise<void> {
     },
     data: { studyStartedAt: now },
   });
+
+  if (count) {
+    logActivityLater({
+      action: "LESSON_STARTED",
+      userId: attempt.userId,
+      detail: `Buổi ${attempt.day}/30`,
+    });
+  }
+
+  return { started: count > 0, day: attempt.day, userId: attempt.userId };
 }
 
 /** Summary created: adds the time since start to today's total and clears the start. */

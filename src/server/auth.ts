@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/server/db";
 import { isLocked } from "@/domain/access";
 import { Problem } from "@/lib/errors";
+import { logActivityLater } from "@/server/activity";
 import type { AccountStatus, Role } from "@/generated/prisma/client";
 import type { LearnerProfile, StudyPlan } from "@/domain/types";
 
@@ -111,6 +112,12 @@ export async function createSession(userId: string, maxAgeSec = SESSION_MAX_AGE_
     now.getTime() - current.sessionSeenAt.getTime() < SESSION_ACTIVE_WINDOW_MS;
   if (activeElsewhere) {
     await prisma.user.update({ where: { id: userId }, data: { sessionId: null, sessionIp: null, sessionSeenAt: null } });
+    logActivityLater({
+      action: "SESSION_CONFLICT",
+      userId,
+      ip,
+      detail: `IP hiện tại ${current.sessionIp ?? "—"}; IP đăng nhập mới ${ip}`,
+    });
     throw new Problem(SESSION_CONFLICT_MESSAGE, 409);
   }
   const sid = randomBytes(16).toString("base64url");
@@ -123,16 +130,29 @@ export async function createSession(userId: string, maxAgeSec = SESSION_MAX_AGE_
     path: "/",
     maxAge: maxAgeSec,
   });
+  logActivityLater({ action: "LOGIN", userId, ip });
 }
+
+export type HubSsoCookie = {
+  name: string;
+  value: string;
+  httpOnly: true;
+  sameSite: "lax";
+  secure: boolean;
+  path: "/";
+  maxAge: number;
+};
 
 /**
  * Hub embed SSO: force a new session (take over device) without 409 conflict.
  * Used only by /api/hub/embed-sso-consume after token verify.
+ * Returns cookie attrs so the route can attach them to the redirect Response
+ * (more reliable inside cross-origin iframes than cookies().set alone).
  */
 export async function createHubSsoSession(
   userId: string,
   maxAgeSec = SESSION_MAX_AGE_SEC,
-): Promise<void> {
+): Promise<HubSsoCookie> {
   const ip = await requestIp();
   const now = new Date();
   const sid = randomBytes(16).toString("base64url");
@@ -140,25 +160,39 @@ export async function createHubSsoSession(
     where: { id: userId },
     data: { sessionId: sid, sessionIp: ip, sessionSeenAt: now },
   });
-  const jar = await cookies();
-  jar.set(COOKIE_NAME, encodeSession({ uid: userId, sid }, maxAgeSec), {
+  const value = encodeSession({ uid: userId, sid }, maxAgeSec);
+  const cookie: HubSsoCookie = {
+    name: COOKIE_NAME,
+    value,
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
     maxAge: maxAgeSec,
+  };
+  const jar = await cookies();
+  jar.set(cookie.name, cookie.value, {
+    httpOnly: cookie.httpOnly,
+    sameSite: cookie.sameSite,
+    secure: cookie.secure,
+    path: cookie.path,
+    maxAge: cookie.maxAge,
   });
+  logActivityLater({ action: "LOGIN", userId, ip, detail: "hub-sso" });
+  return cookie;
 }
 
 export async function destroySession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(COOKIE_NAME)?.value;
   const session = token ? decodeSession(token) : null;
+  const ip = await requestIp();
   if (session) {
     await prisma.user.updateMany({
       where: { id: session.uid, sessionId: session.sid },
       data: { sessionId: null, sessionIp: null, sessionSeenAt: null },
     });
+    logActivityLater({ action: "LOGOUT", userId: session.uid, ip });
   }
   jar.delete(COOKIE_NAME);
 }

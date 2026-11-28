@@ -5,7 +5,6 @@ import { learningLanguageOf, profileLabels } from "@/domain/profile";
 import { levelInfo } from "@/domain/profile-options";
 import type { LearnerProfile } from "@/domain/types";
 import { AIError } from "@/lib/errors";
-import { prisma } from "@/server/db";
 
 export type Usage = Record<string, unknown>;
 
@@ -52,22 +51,8 @@ export const canGenerateSpeech = ttsConfig.baseUrl
   ? Boolean(ttsConfig.model)
   : !isDemo && Boolean(aiConfig.tts);
 
-export const API_KEY_SETTING = "OPENAI_API_KEY";
-/** Other server instances pick up a key changed in the admin console within this time. */
-const KEY_TTL_MS = 30_000;
-let cachedKey: { value: string; at: number } | null = null;
-
-/** The admin-console key (AppSetting) wins over OPENAI_API_KEY from .env. */
 export async function openaiKey(): Promise<string> {
-  if (cachedKey && Date.now() - cachedKey.at < KEY_TTL_MS) return cachedKey.value;
-  const row = await prisma.appSetting.findUnique({ where: { key: API_KEY_SETTING } });
-  const value = row?.value || aiConfig.key;
-  cachedKey = { value, at: Date.now() };
-  return value;
-}
-
-export function resetOpenaiKey() {
-  cachedKey = null;
+  return aiConfig.key;
 }
 
 let client: { key: string; sdk: OpenAI } | null = null;
