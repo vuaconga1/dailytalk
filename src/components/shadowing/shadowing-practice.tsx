@@ -414,10 +414,10 @@ export function ShadowingPractice({
   const seekWord = busy ? undefined : (s: number) => (player.seek(s), player.play());
 
   return (
-    <div className="grid gap-5 pb-32 xl:grid-cols-[230px_minmax(0,1fr)] lg:pb-0">
+    <div className="grid gap-5 pb-32 xl:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)] lg:pb-0">
       <ShadowingCatalog items={catalog} current={exercise.slug} language={exercise.language} firstSlugs={firstSlugs} />
 
-      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(320px,1fr)] xl:grid-cols-[minmax(0,1.4fr)_minmax(340px,1fr)]">
+      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,22rem)]">
         <div className="flex min-w-0 flex-col gap-5">
           <VideoPanel player={player} title={exercise.title} level={exercise.level} duration={duration} cue={cue ?? null} locked={recordingNow} />
 
@@ -570,7 +570,7 @@ export function ShadowingPractice({
         </div>
 
         <div className="min-w-0">
-          <div className="lg:sticky lg:top-20">
+          <div className="xl:sticky xl:top-20">
             <TranscriptPanel
               language={exercise.language}
               lines={lines}

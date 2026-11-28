@@ -11,7 +11,7 @@ export default async function LoginPage() {
       <section className="relative flex flex-col justify-center bg-gradient-to-br from-navy to-navy-deep p-6 text-white md:px-[10%] md:py-14">
         <Brand />
         <div className="eyebrow mt-5 !text-[#a9c4d6]">DAILY SPEAKING</div>
-        <h1 className="mt-6 max-w-[550px] text-[32px] leading-[1.15] font-bold tracking-[-1.3px] md:mt-16 md:text-[55px]">
+        <h1 className="mt-6 max-w-[550px] text-[clamp(1.75rem,1rem_+_3.5vw,3.4375rem)] leading-[1.15] font-bold tracking-[-0.04em] md:mt-16">
           15 phút mỗi ngày.
           <br />
           Mở lời tự tin hơn.

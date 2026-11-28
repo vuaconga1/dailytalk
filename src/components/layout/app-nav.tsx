@@ -93,7 +93,10 @@ export function AppNav({ hasPlan, showShadowing, className = "", tabs = false }:
   if (!hasPlan) return null;
 
   return (
-    <nav aria-label="Điều hướng chính" className={`flex items-center gap-1 ${className}`}>
+    <nav
+      aria-label="Điều hướng chính"
+      className={`flex items-center gap-1 ${tabs ? "min-w-0 overflow-x-auto overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" : ""} ${className}`}
+    >
       {LINKS.filter((l) => showShadowing || (l.href !== "/shadowing" && l.href !== "/dailytalk")).map((l) => {
         const active = isActive(pathname, l.href);
         return (
@@ -103,7 +106,7 @@ export function AppNav({ hasPlan, showShadowing, className = "", tabs = false }:
             aria-current={active ? "page" : undefined}
             className={`group flex items-center rounded-lg border font-medium whitespace-nowrap transition-all duration-200 active:scale-95 ${
               tabs
-                ? "min-w-0 flex-1 flex-col gap-0.5 px-1 py-1 text-[11px] sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[13px]"
+                ? "min-h-11 shrink-0 flex-col gap-0.5 px-2.5 py-1.5 text-[11px] sm:min-h-0 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-1.5 sm:text-[13px]"
                 : "gap-1.5 px-3 py-1.5 text-[13px]"
             } ${
               active
@@ -118,7 +121,7 @@ export function AppNav({ hasPlan, showShadowing, className = "", tabs = false }:
             >
               {l.icon}
             </span>
-            <span className={tabs ? "max-w-full truncate" : undefined}>{l.label}</span>
+            <span>{l.label}</span>
           </Link>
         );
       })}
@@ -134,10 +137,10 @@ export function Crumb() {
     : (LINKS.find((l) => isActive(pathname, l.href))?.crumb ?? "Khảo sát");
 
   return (
-    <div className="mb-6 flex items-center gap-2 text-xs md:text-sm text-slate-500 font-medium">
-      <span className="hover:text-slate-700 transition-colors">Không gian học tập</span>
+    <div className="mb-6 flex min-w-0 flex-wrap items-center gap-2 text-xs font-medium text-slate-500 md:text-sm">
+      <span className="transition-colors hover:text-slate-700">Không gian học tập</span>
       <span>/</span>
-      <span className="text-navy font-semibold">{label}</span>
+      <span className="min-w-0 break-words font-semibold text-navy">{label}</span>
     </div>
   );
 }

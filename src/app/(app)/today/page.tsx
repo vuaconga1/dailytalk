@@ -64,7 +64,7 @@ export default async function TodayPage() {
         </span>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(300px,1fr)]">
+      <div data-promo-align className="grid gap-6 xl:grid-cols-[minmax(0,1.75fr)_minmax(0,22rem)]">
         <div className="min-w-0">
           <article className="relative overflow-hidden rounded-2xl border-2 border-black bg-slate-100 p-5 text-navy shadow-(--ww-frame-shadow) sm:p-7 md:p-9">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -74,7 +74,7 @@ export default async function TodayPage() {
               <span className="text-xs font-semibold text-muted">15 phút tập trung</span>
             </div>
 
-            <h2 className="mt-5 text-2xl font-extrabold leading-snug tracking-tight md:text-3xl">{lesson.title}</h2>
+            <h2 className="mt-5 min-w-0 break-words text-2xl font-extrabold leading-snug tracking-tight md:text-3xl">{lesson.title}</h2>
             <div className="mt-1 text-xl font-extrabold text-amber-600 md:text-2xl">Tiến bộ không ngừng!</div>
             <p className="mt-4 max-w-[620px] text-base leading-relaxed text-ink-secondary">{lesson.goal}</p>
 

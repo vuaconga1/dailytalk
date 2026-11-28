@@ -16,9 +16,9 @@ type Props = {
 
 function WordCard({ word }: { word: VocabWord }) {
   return (
-    <article className="min-w-0 rounded-xl border-[1.5px] border-black bg-white p-4">
-      <h3 className="text-lg font-extrabold leading-snug text-navy">{word.word}</h3>
-      <p className="mt-1 text-sm font-medium text-ink-secondary">{word.meaning}</p>
+    <article className="min-w-0 max-w-full rounded-xl border-[1.5px] border-black bg-white p-4">
+      <h3 className="break-words text-lg font-extrabold leading-snug text-navy">{word.word}</h3>
+      <p className="mt-1 break-words text-sm font-medium text-ink-secondary">{word.meaning}</p>
       {(word.ipa || word.posLabel) && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold">
           {word.ipa && <code className="rounded-md bg-navy px-2 py-1 font-mono text-[13px] text-white">/{word.ipa}/</code>}
@@ -26,7 +26,7 @@ function WordCard({ word }: { word: VocabWord }) {
         </p>
       )}
       {word.example && (
-        <p className="mt-3 border-t border-black/10 pt-3 text-sm leading-relaxed text-ink">
+        <p className="mt-3 break-words border-t border-black/10 pt-3 text-sm leading-relaxed text-ink">
           <span className="mr-1.5 text-[11px] font-bold tracking-wider text-ink-secondary">ex</span>
           <span className="italic">{word.example}</span>
         </p>
@@ -174,7 +174,7 @@ export function VocabularyBrowser({ industries, industryId, positionId, groups }
   const industry = industries.find((item) => item.id === industryId);
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]">
       <aside className="min-w-0 rounded-2xl border-2 border-black bg-white p-3 lg:sticky lg:top-24">
         <IndustryDropdown industries={industries} industryId={industryId} />
         {industry && (

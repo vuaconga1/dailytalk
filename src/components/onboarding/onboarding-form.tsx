@@ -210,7 +210,7 @@ export function OnboardingForm({
       <div className="card">
         <h2 className="mb-1 text-[25px] font-bold tracking-[-0.5px]">Xác nhận hồ sơ học tập</h2>
         <p className="mb-5 text-muted">WeWIN dùng thông tin này để xếp trình độ ban đầu và gợi ý lộ trình 30 ngày cho bạn.</p>
-        <dl className="mb-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[190px_1fr]">
+        <dl className="mb-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="text-muted">{k}</dt>
@@ -386,11 +386,11 @@ export function OnboardingForm({
       <h2 className="mt-2 mb-4 border-t border-[#e2e8f4] pt-6 text-[clamp(20px,2.2vw,25px)] font-bold tracking-[-0.5px]">03. Một cuộc hẹn với chính mình</h2>
       <div className="field">
         <label>Thời gian học mong muốn</label>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 min-[480px]:grid-cols-3 sm:grid-cols-6">
           {DURATIONS.map((o) => (
             <label
               key={o.id}
-              className={`flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border p-3 text-sm font-semibold ${
+              className={`flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] border p-3 text-sm font-semibold ${
                 form.duration_months === o.id ? "border-teal bg-teal-soft" : "border-[#cfdae1] bg-white"
               }`}
             >

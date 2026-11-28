@@ -28,6 +28,8 @@ export type SessionUser = {
   accessEndsAt: Date | null;
   lockAt: Date | null;
   isDemo: boolean;
+  /** Display name of the latest activated package (used for side-ad eligibility). */
+  packageName: string | null;
   /** Channels unlocked by the latest paid plan: "email" and/or "zalo". */
   reminderChannels: string[];
   /** True when a study plan exists (shell uses this instead of loading plan JSON). */
@@ -181,6 +183,7 @@ export const SESSION_SHELL_SELECT = {
   accessEndsAt: true,
   lockAt: true,
   isDemo: true,
+  packageName: true,
   reminderChannels: true,
   planSource: true,
 } as const;
@@ -243,6 +246,7 @@ type ShellRow = {
   accessEndsAt: Date | null;
   lockAt: Date | null;
   isDemo: boolean;
+  packageName: string | null;
   reminderChannels: string[];
   planSource: string | null;
 };

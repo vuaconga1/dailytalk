@@ -7,10 +7,10 @@ export function Brand({ className = "", href = "/" }: { className?: string; href
       <Image
         src="/logo.png"
         alt="WeWIN Education"
-        width={180}
-        height={44}
+        width={112}
+        height={28}
         priority
-        className="h-8 md:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-[1.02]"
+        className="h-5 w-auto max-w-[7.5rem] object-contain object-left transition-transform duration-200 group-hover:scale-[1.02] sm:h-[1.375rem]"
       />
     </div>
   );

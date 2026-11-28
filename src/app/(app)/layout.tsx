@@ -1,10 +1,12 @@
 import { redirect } from "next/navigation";
 import { AppNav, Crumb } from "@/components/layout/app-nav";
-import { hasActiveAccess, isStaff } from "@/domain/access";
+import { isStaff } from "@/domain/access";
+import { showsSideAds } from "@/domain/payment";
 import { Brand } from "@/components/layout/brand";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { NavProgress } from "@/components/layout/nav-progress";
 import { SessionWatch } from "@/components/layout/session-watch";
+import { SidePromoRails } from "@/components/layout/side-promo-rails";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { formatVnDateTime } from "@/lib/time";
 import { getStreakDays } from "@/server/learning/history";
@@ -26,7 +28,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const days = user.hasPlan ? await getStreakDays(user.id) : null;
 
   const hasPlan = user.hasPlan;
-  const showShadowing = hasActiveAccess(user);
+  // Show Shadowing / DailyTalk whenever the learner has a plan; pages still gate with hasActiveAccess.
+  const showShadowing = hasPlan;
+  const showAds = showsSideAds(user);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -69,9 +73,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         {/* Mobile/tablet secondary navigation (< lg) without browser scrollbar */}
         {hasPlan && (
-          <div className="border-t border-amber-400/15 lg:hidden bg-[#07132b]">
+          <div className="border-t border-amber-400/15 bg-[#07132b] lg:hidden">
             <div className="mx-auto max-w-[1600px] px-2 py-1.5 sm:px-4 md:px-6">
-              <AppNav tabs hasPlan={hasPlan} showShadowing={showShadowing} className="flex sm:gap-2" />
+              <AppNav tabs hasPlan={hasPlan} showShadowing={showShadowing} className="sm:gap-2" />
             </div>
           </div>
         )}
@@ -79,7 +83,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <SessionWatch />
       <NavProgress />
-      <main className="mx-auto w-full min-w-0 max-w-[1280px] flex-1 px-4 py-6 md:px-8 md:py-8 lg:py-10">
+      <main
+        className={`mx-auto w-full min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 lg:py-10 ${
+          showAds ? "max-w-[1600px]" : "max-w-[1280px]"
+        }`}
+      >
         {user.lockAt && (
           <p className="note mb-5">
             Bạn đã hoàn thành lộ trình 30 ngày. Tài khoản còn dùng được đến {formatVnDateTime(user.lockAt)} để xem lại bài học và
@@ -87,7 +95,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </p>
         )}
         <Crumb />
-        {children}
+        {showAds ? <SidePromoRails>{children}</SidePromoRails> : children}
       </main>
 
       <SiteFooter homeHref="/today" />

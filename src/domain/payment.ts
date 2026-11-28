@@ -52,6 +52,27 @@ export function planByPackageName(packageName: string | null | undefined): Payme
   return PLANS.find((p) => p.packageName === packageName);
 }
 
+/** Packages at or below this amount show WeWIN sister-site promo rails. */
+export const SIDE_ADS_MAX_AMOUNT = 99_000;
+
+/**
+ * Side promo posters for freemium / ≤99k packages.
+ * Trial (LEAD) and unknown/custom packages show ads; the 500k full plan does not.
+ */
+export function showsSideAds(user: {
+  isDemo: boolean;
+  status: string;
+  packageName?: string | null;
+}): boolean {
+  if (user.isDemo) return false;
+  if (user.status === "LEAD") return true;
+  const plan = planByPackageName(user.packageName);
+  if (plan) return plan.amount <= SIDE_ADS_MAX_AMOUNT;
+  // Admin/custom packages without a known plan: treat as ad-supported unless named like the full plan.
+  if (user.packageName?.toLowerCase().includes("zalo")) return false;
+  return true;
+}
+
 /**
  * Channels for admin activate/create: prefer explicit planId, then known packageName,
  * otherwise email-only (safer than assuming Zalo).

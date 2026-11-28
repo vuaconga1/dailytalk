@@ -64,9 +64,11 @@ export function RoadmapGrid({ days, completed = new Set(), current, actual = new
             </div>
 
             <div className="flex-1 px-4 pt-3 pb-4">
-              <h3 className="mb-1.5 text-base font-extrabold leading-snug text-navy">{studied ?? d.title}</h3>
-              {studied && studied !== d.title && <div className="mb-1.5 text-xs text-muted line-through">Kế hoạch gốc: {d.title}</div>}
-              <p className="text-[13px] leading-relaxed text-ink-secondary">{d.situation}</p>
+              <h3 className="mb-1.5 break-words text-base font-extrabold leading-snug text-navy">{studied ?? d.title}</h3>
+              {studied && studied !== d.title && (
+                <div className="mb-1.5 break-words text-xs text-muted line-through">Kế hoạch gốc: {d.title}</div>
+              )}
+              <p className="break-words text-[13px] leading-relaxed text-ink-secondary">{d.situation}</p>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-black px-4 py-2.5">

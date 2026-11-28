@@ -242,7 +242,7 @@ export function HistoryView({ history, weekReviews, streak, studySeconds, curren
                 return (
                   <div key={week} className="relative">
                     {/* Week Header Bar */}
-                    <div className="sticky top-16 z-20 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-black bg-white/95 px-4 py-3 shadow-(--ww-frame-shadow) backdrop-blur-md sm:px-5">
+                    <div className="sticky top-[7.25rem] z-20 mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-black bg-white/95 px-4 py-3 shadow-(--ww-frame-shadow) backdrop-blur-md sm:px-5 lg:top-20">
                       <div className="flex min-w-0 items-center gap-3">
                         <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-navy text-xs font-black text-gold-light">
                           W{week}

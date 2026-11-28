@@ -73,7 +73,7 @@ export function HistoryCard({ item }: { item: HistoryItem }) {
       </div>
 
       <div className="p-4 sm:p-5">
-        <h2 className="mb-4 text-lg font-extrabold leading-snug text-navy md:text-xl">{item.title}</h2>
+        <h2 className="mb-4 min-w-0 break-words text-lg font-extrabold leading-snug text-navy md:text-xl">{item.title}</h2>
 
         {summary ? (
           <div className="grid gap-3 text-sm">

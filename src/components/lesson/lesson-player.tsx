@@ -268,8 +268,8 @@ export function LessonPlayer({ initial, week, serverTime, demo, audio, contextLa
       <div
         role="status"
         aria-live="polite"
-        className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-navy px-6 py-3.5 text-sm font-medium text-white shadow-xl transition-all duration-300 ${
-          toast ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
+        className={`fixed bottom-[max(1.5rem,env(safe-area-inset-bottom))] left-1/2 z-50 w-[min(100%-2rem,28rem)] -translate-x-1/2 break-words rounded-xl bg-navy px-4 py-3.5 text-center text-sm font-medium text-white shadow-xl transition-all duration-300 sm:px-6 ${
+          toast ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
         }`}
       >
         {toast}
