@@ -29,6 +29,7 @@ async function main() {
             planId: p.planId,
             email: p.user.email,
             userStatus: p.user.status,
+            claimedAt: p.claimedAt,
             paidAt: p.paidAt,
             transferIds: p.transfers.map((t) => t.id),
           })),

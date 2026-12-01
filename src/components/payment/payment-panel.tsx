@@ -9,6 +9,9 @@ import { TRIAL_STUDY_DAYS } from "@/domain/access";
 
 const POLL_MS = 10_000;
 
+const CLAIM_CONFIRM_TEXT =
+  'Khi bạn bấm "Xác nhận", thông báo sẽ gửi đến WeWIN. Chúng tôi sẽ kiểm tra và liên hệ lại với bạn trong thời gian sớm nhất. Bạn có chắc chắn chứ?';
+
 function CopyRow({ label, value, display }: { label: string; value: string; display?: string }) {
   const [copied, setCopied] = useState(false);
   return (
@@ -46,11 +49,14 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
   const [planId, setPlanId] = useState<PlanId>(defaultPlanId);
   const [payment, setPayment] = useState<PaymentView | null>(null);
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [claiming, setClaiming] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     setPayment(null);
     setError("");
+    setConfirmOpen(false);
     api<PaymentView>("/api/payment", { planId })
       .then((p) => !cancelled && setPayment(p))
       .catch((err: unknown) => !cancelled && setError(errorMessage(err)));
@@ -61,6 +67,7 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
 
   const code = payment?.code;
   const paid = payment?.status === "PAID";
+  const claimed = payment?.status === "CLAIMED";
   useEffect(() => {
     if (!code || paid) return;
     const timer = setInterval(() => {
@@ -79,6 +86,21 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
     }, 2500);
     return () => clearTimeout(timer);
   }, [paid, router]);
+
+  async function submitClaim() {
+    if (!payment || claiming) return;
+    setClaiming(true);
+    setError("");
+    try {
+      const next = await api<PaymentView>("/api/payment/claim", { code: payment.code });
+      setPayment(next);
+      setConfirmOpen(false);
+    } catch (err: unknown) {
+      setError(errorMessage(err));
+    } finally {
+      setClaiming(false);
+    }
+  }
 
   if (paid && payment) {
     return (
@@ -180,13 +202,49 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
               <br />
               <b className="text-navy">WEWIN Education</b>
             </p>
-            <p className="flex items-center gap-2 text-sm font-semibold text-amber-800">
-              <span className="size-2 rounded-full bg-amber-500 animate-pulse" />
-              Đang chờ thanh toán… Trang sẽ tự chuyển khi nhận được tiền.
-            </p>
+
+            {claimed ? (
+              <p className="rounded-lg border border-teal/30 bg-teal-soft px-3 py-3 text-sm font-semibold text-navy">
+                Đang chờ duyệt — WeWIN đã nhận báo cáo chuyển khoản và sẽ kiểm tra sớm nhất có thể.
+              </p>
+            ) : (
+              <>
+                <p className="mb-4 flex items-center gap-2 text-sm font-semibold text-amber-800">
+                  <span className="size-2 rounded-full bg-amber-500 animate-pulse" />
+                  Đang chờ thanh toán… Trang sẽ tự chuyển khi nhận được tiền (hoặc sau khi WeWIN duyệt).
+                </p>
+                <button type="button" className="btn btn-outline w-full" onClick={() => setConfirmOpen(true)}>
+                  Tôi đã chuyển khoản
+                </button>
+              </>
+            )}
           </>
         )}
       </div>
+
+      {confirmOpen && (
+        <div
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-900/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="claim-confirm-title"
+        >
+          <div className="card w-full max-w-md shadow-xl">
+            <h3 id="claim-confirm-title" className="mb-2 text-lg font-bold text-navy">
+              Xác nhận đã chuyển khoản
+            </h3>
+            <p className="mb-6 text-sm text-muted">{CLAIM_CONFIRM_TEXT}</p>
+            <div className="flex flex-wrap justify-end gap-2">
+              <button type="button" className="btn btn-outline" disabled={claiming} onClick={() => setConfirmOpen(false)}>
+                Chưa
+              </button>
+              <button type="button" className="btn" disabled={claiming} onClick={() => void submitClaim()}>
+                {claiming ? "Đang gửi…" : "Xác nhận"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

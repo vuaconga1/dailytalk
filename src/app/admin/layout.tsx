@@ -2,11 +2,12 @@ import { AdminNav, type AdminLink } from "@/components/admin/admin-nav";
 import { Brand } from "@/components/layout/brand";
 import { LogoutButton } from "@/components/layout/logout-button";
 import { SessionWatch } from "@/components/layout/session-watch";
-import { can, ROLE_LABELS, type Permission } from "@/domain/access";
+import { can, PAYMENT_ENABLED, ROLE_LABELS, type Permission } from "@/domain/access";
 import { requireStaff } from "@/server/http/page-guards";
 
-const LINKS: (AdminLink & { permission: Permission })[] = [
+const LINKS: (AdminLink & { permission: Permission; when?: boolean })[] = [
   { href: "/admin", label: "Tổng quan", icon: "◈", permission: "viewLearners" },
+  { href: "/admin/payments", label: "Chuyển khoản", icon: "₫", permission: "manageLearners", when: PAYMENT_ENABLED },
   { href: "/admin/lessons", label: "Ngân hàng bài", icon: "▦", permission: "manageLessons" },
   { href: "/admin/shadowing", label: "Shadowing", icon: "◉", permission: "manageLessons" },
   { href: "/admin/notifications", label: "Tin nhắn Zalo", icon: "✉", permission: "viewNotifications" },
@@ -24,7 +25,9 @@ function initials(name: string) {
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const links = LINKS.filter((l) => can(user.role, l.permission)).map(({ href, label, icon }) => ({ href, label, icon }));
+  const links = LINKS.filter((l) => (l.when === undefined || l.when) && can(user.role, l.permission)).map(
+    ({ href, label, icon }) => ({ href, label, icon }),
+  );
   return (
     <div className="flex min-h-screen flex-col bg-[#edf3fd]">
       {/* Header màu xanh dương đồng bộ WeWIN Daily Speaking */}

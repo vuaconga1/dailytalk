@@ -102,7 +102,8 @@ export type PaymentView = {
   days: number;
   amount: number;
   channels: ReminderChannel[];
-  status: "PENDING" | "PAID";
+  status: "PENDING" | "CLAIMED" | "PAID";
+  claimedAt: string | null;
   qrUrl: string | null;
   bank: { name: string; accountNo: string; accountName: string } | null;
 };

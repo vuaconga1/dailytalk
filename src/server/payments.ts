@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import { Prisma, type Payment } from "@/generated/prisma/client";
+import { Prisma, type Payment, type PaymentStatus } from "@/generated/prisma/client";
 import {
   formatVnd,
   packageNameOf,
@@ -20,6 +20,7 @@ import { notify } from "@/server/notify";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const DAY_MS = 86_400_000;
+const OPEN_STATUSES: PaymentStatus[] = ["PENDING", "CLAIMED"];
 
 function env(name: string): string {
   return process.env[name]?.trim() ?? "";
@@ -67,6 +68,7 @@ export function toPaymentView(p: Payment): PaymentView {
     amount: p.amount,
     channels: plan?.channels ?? (planId === "full" ? (["email", "zalo"] as ReminderChannel[]) : (["email"] as ReminderChannel[])),
     status: p.status,
+    claimedAt: p.claimedAt?.toISOString() ?? null,
     qrUrl: bank ? qrUrl(bank, p) : null,
     bank: bank && { name: bank.name, accountNo: bank.accountNo, accountName: bank.accountName },
   };
@@ -83,11 +85,11 @@ export async function openPayment(userId: string, planId: unknown): Promise<Paym
   const plan = planOf(planId);
   if (!plan) throw new Problem("Gói học không hợp lệ.");
   const amount = chargeAmount(plan.amount);
-  const pending = await prisma.payment.findFirst({
-    where: { userId, planId: plan.id, amount, status: "PENDING" },
+  const open = await prisma.payment.findFirst({
+    where: { userId, planId: plan.id, amount, status: { in: OPEN_STATUSES } },
     orderBy: { createdAt: "desc" },
   });
-  if (pending) return pending;
+  if (open) return open;
   for (let i = 0; ; i++) {
     try {
       return await prisma.payment.create({
@@ -107,6 +109,77 @@ export async function findPayment(userId: string, code: unknown): Promise<Paymen
   return payment;
 }
 
+type Activated = { userId: string; name: string; packageName: string; amount: number; code: string };
+
+type PayTx = Prisma.TransactionClient;
+
+/** Marks PENDING/CLAIMED → PAID and activates (or extends) the learner package inside a transaction. */
+async function markPaidAndActivate(
+  tx: PayTx,
+  payment: Payment,
+  now: Date,
+  opts: { noteBody: string; reviewedById?: string | null },
+): Promise<Activated | null> {
+  const { count } = await tx.payment.updateMany({
+    where: { id: payment.id, status: { in: OPEN_STATUSES } },
+    data: {
+      status: "PAID",
+      paidAt: now,
+      ...(opts.reviewedById ? { reviewedAt: now, reviewedById: opts.reviewedById } : {}),
+    },
+  });
+  if (!count) return null;
+
+  const user = await tx.user.findUniqueOrThrow({
+    where: { id: payment.userId },
+    select: { id: true, name: true, status: true, accessEndsAt: true, activatedAt: true },
+  });
+  // Paying while a package is still running extends it; an account without an end date stays unlimited.
+  const running = user.status === "ACTIVE" && (!user.accessEndsAt || user.accessEndsAt > now);
+  const from = running && user.accessEndsAt ? user.accessEndsAt : now;
+  const plan = planOf(payment.planId);
+  const planId = asPlanId(payment.planId);
+  const packageName = packageNameOf(planId);
+  const channels = plan?.channels ?? (planId === "full" ? ["email", "zalo"] : ["email"]);
+  await tx.user.update({
+    where: { id: user.id },
+    data: {
+      status: "ACTIVE",
+      packageName,
+      reminderChannels: channels,
+      activatedAt: user.activatedAt ?? now,
+      accessEndsAt: running && !user.accessEndsAt ? null : new Date(from.getTime() + payment.days * DAY_MS),
+      lockAt: null,
+    },
+  });
+  await tx.staffNote.create({
+    data: {
+      learnerId: user.id,
+      authorId: opts.reviewedById ?? undefined,
+      body: opts.noteBody,
+    },
+  });
+  return { userId: user.id, name: user.name, packageName, amount: payment.amount, code: payment.code };
+}
+
+async function afterPaid(activated: Activated): Promise<void> {
+  const { userId, name, packageName, amount, code } = activated;
+  logActivityLater({
+    action: "PAYMENT_PAID",
+    userId,
+    detail: `${packageName} · ${formatVnd(amount)} · mã ${code}`,
+  });
+  const todayUrl = `${appUrl()}/today`;
+  await notify(
+    userId,
+    "activated",
+    vnDate(),
+    `Cảm ơn ${name}! WeWIN đã nhận thanh toán và kích hoạt lộ trình Daily Speaking của bạn. Mỗi ngày 15 phút, học tiếp tại: ${todayUrl}`,
+    { emailSubject: "Lộ trình Daily Speaking đã được kích hoạt", emailCtaUrl: todayUrl },
+  ).catch((error: unknown) => console.error("payment notify", error));
+  await enqueueStudyReminder(userId).catch((error: unknown) => console.error("schedule reminder", error));
+}
+
 export type IncomingTransfer = { id: string; amount: number; content: string; reference: string | null; raw: Prisma.InputJsonValue };
 
 export type TransferOutcome = "duplicate" | "unmatched" | "partial" | "paid" | "already_paid";
@@ -118,7 +191,7 @@ export type TransferOutcome = "duplicate" | "unmatched" | "partial" | "paid" | "
 export async function recordTransfer(t: IncomingTransfer): Promise<TransferOutcome> {
   const code = t.content.match(PAYMENT_CODE_PATTERN)?.[0].toUpperCase();
   const now = new Date();
-  let activated: { userId: string; name: string; packageName: string; amount: number; code: string } | null = null;
+  let activated: Activated | null = null;
   let outcome: TransferOutcome;
   try {
     outcome = await prisma.$transaction(async (tx) => {
@@ -131,59 +204,150 @@ export async function recordTransfer(t: IncomingTransfer): Promise<TransferOutco
       const { _sum } = await tx.bankTransfer.aggregate({ where: { paymentId: payment.id }, _sum: { amount: true } });
       if ((_sum.amount ?? 0) < payment.amount) return "partial";
 
-      const { count } = await tx.payment.updateMany({ where: { id: payment.id, status: "PENDING" }, data: { status: "PAID", paidAt: now } });
-      if (!count) return "already_paid";
-      const user = await tx.user.findUniqueOrThrow({
-        where: { id: payment.userId },
-        select: { id: true, name: true, status: true, accessEndsAt: true, activatedAt: true },
+      const packageName = packageNameOf(asPlanId(payment.planId));
+      activated = await markPaidAndActivate(tx, payment, now, {
+        noteBody: `Thanh toán QR ${formatVnd(payment.amount)} (mã ${payment.code}), tự động kích hoạt ${packageName}.`,
       });
-      // Paying while a package is still running extends it; an account without an end date stays unlimited.
-      const running = user.status === "ACTIVE" && (!user.accessEndsAt || user.accessEndsAt > now);
-      const from = running && user.accessEndsAt ? user.accessEndsAt : now;
-      const plan = planOf(payment.planId);
-      const planId = asPlanId(payment.planId);
-      const packageName = packageNameOf(planId);
-      const channels = plan?.channels ?? (planId === "full" ? ["email", "zalo"] : ["email"]);
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
-          status: "ACTIVE",
-          packageName,
-          reminderChannels: channels,
-          activatedAt: user.activatedAt ?? now,
-          accessEndsAt: running && !user.accessEndsAt ? null : new Date(from.getTime() + payment.days * DAY_MS),
-          lockAt: null,
-        },
-      });
-      await tx.staffNote.create({
-        data: {
-          learnerId: user.id,
-          body: `Thanh toán QR ${formatVnd(payment.amount)} (mã ${payment.code}), tự động kích hoạt ${packageName}.`,
-        },
-      });
-      activated = { userId: user.id, name: user.name, packageName, amount: payment.amount, code: payment.code };
+      if (!activated) return "already_paid";
       return "paid";
     });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return "duplicate";
     throw error;
   }
-  if (activated) {
-    const { userId, name, packageName, amount, code } = activated;
-    logActivityLater({
-      action: "PAYMENT_PAID",
-      userId,
-      detail: `${packageName} · ${formatVnd(amount)} · mã ${code}`,
-    });
-    const todayUrl = `${appUrl()}/today`;
-    await notify(
-      userId,
-      "activated",
-      vnDate(),
-      `Cảm ơn ${name}! WeWIN đã nhận thanh toán và kích hoạt lộ trình Daily Speaking của bạn. Mỗi ngày 15 phút, học tiếp tại: ${todayUrl}`,
-      { emailSubject: "Lộ trình Daily Speaking đã được kích hoạt", emailCtaUrl: todayUrl },
-    ).catch((error: unknown) => console.error("payment notify", error));
-    await enqueueStudyReminder(userId).catch((error: unknown) => console.error("schedule reminder", error));
-  }
+  if (activated) await afterPaid(activated);
   return outcome;
+}
+
+/** Learner reports they already transferred; staff (or SePay) still confirms before unlock. */
+export async function claimPayment(userId: string, code: unknown): Promise<Payment> {
+  const payment = await findPayment(userId, code);
+  if (payment.status === "PAID") throw new Problem("Giao dịch đã được thanh toán.");
+  if (payment.status === "CLAIMED") return payment;
+
+  const now = new Date();
+  const { count } = await prisma.payment.updateMany({
+    where: { id: payment.id, userId, status: "PENDING" },
+    data: { status: "CLAIMED", claimedAt: now },
+  });
+  const latest = await findPayment(userId, payment.code);
+  if (!count && latest.status !== "CLAIMED" && latest.status !== "PAID") {
+    throw new Problem("Không thể gửi xác nhận. Vui lòng thử lại.");
+  }
+  if (count) {
+    const plan = planOf(latest.planId);
+    await prisma.staffNote.create({
+      data: {
+        learnerId: userId,
+        body: `Học viên báo đã chuyển khoản ${formatVnd(latest.amount)} (mã ${latest.code}, ${plan?.label ?? latest.planId}). Chờ WeWIN đối soát.`,
+      },
+    });
+    logActivityLater({
+      action: "PAYMENT_CLAIMED",
+      userId,
+      detail: `${formatVnd(latest.amount)} · mã ${latest.code}`,
+    });
+  }
+  return latest;
+}
+
+export type ClaimQueueRow = {
+  id: string;
+  code: string;
+  amount: number;
+  planId: string;
+  planLabel: string;
+  days: number;
+  status: PaymentStatus;
+  claimedAt: string | null;
+  createdAt: string;
+  user: { id: string; name: string; email: string; phone: string | null };
+};
+
+/** Lean admin queue: claimed transfers waiting for staff (plus optional recent approvals). */
+export async function listPaymentClaims(take = 100): Promise<ClaimQueueRow[]> {
+  const rows = await prisma.payment.findMany({
+    where: {
+      OR: [
+        { status: "CLAIMED" },
+        { status: "PAID", claimedAt: { not: null }, reviewedAt: { not: null } },
+      ],
+    },
+    orderBy: [{ status: "asc" }, { claimedAt: "desc" }, { createdAt: "desc" }],
+    take,
+    select: {
+      id: true,
+      code: true,
+      amount: true,
+      planId: true,
+      days: true,
+      status: true,
+      claimedAt: true,
+      createdAt: true,
+      user: { select: { id: true, name: true, email: true, phone: true } },
+    },
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    code: row.code,
+    amount: row.amount,
+    planId: row.planId,
+    planLabel: planOf(row.planId)?.label ?? row.planId,
+    days: row.days,
+    status: row.status,
+    claimedAt: row.claimedAt?.toISOString() ?? null,
+    createdAt: row.createdAt.toISOString(),
+    user: row.user,
+  }));
+}
+
+export type ApproveOutcome = "paid" | "already_paid" | "not_claimed";
+
+/** Staff confirms a claimed transfer and unlocks the learner package. */
+export async function approveClaimedPayment(
+  paymentId: string,
+  staff: { id: string; name: string },
+): Promise<ApproveOutcome> {
+  if (!paymentId) throw new Problem("Thiếu mã giao dịch.");
+  const now = new Date();
+  let activated: Activated | null = null;
+  const outcome = await prisma.$transaction(async (tx) => {
+    const payment = await tx.payment.findUnique({ where: { id: paymentId } });
+    if (!payment) throw new Problem("Không tìm thấy giao dịch.", 404);
+    if (payment.status === "PAID") return "already_paid" as const;
+    if (payment.status !== "CLAIMED") return "not_claimed" as const;
+
+    const packageName = packageNameOf(asPlanId(payment.planId));
+    activated = await markPaidAndActivate(tx, payment, now, {
+      reviewedById: staff.id,
+      noteBody: `WeWIN xác nhận chuyển khoản ${formatVnd(payment.amount)} (mã ${payment.code}), kích hoạt ${packageName} · bởi ${staff.name}.`,
+    });
+    return activated ? ("paid" as const) : ("already_paid" as const);
+  });
+  if (activated) await afterPaid(activated);
+  return outcome;
+}
+
+/** Staff rejects a false claim; learner can report again after transferring. */
+export async function rejectClaimedPayment(paymentId: string, staff: { id: string; name: string }): Promise<"rejected" | "not_claimed"> {
+  if (!paymentId) throw new Problem("Thiếu mã giao dịch.");
+  const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
+  if (!payment) throw new Problem("Không tìm thấy giao dịch.", 404);
+  if (payment.status === "PAID") throw new Problem("Giao dịch đã thanh toán, không thể hủy báo cáo.");
+  if (payment.status !== "CLAIMED") return "not_claimed";
+
+  const { count } = await prisma.payment.updateMany({
+    where: { id: payment.id, status: "CLAIMED" },
+    data: { status: "PENDING", claimedAt: null },
+  });
+  if (!count) return "not_claimed";
+
+  await prisma.staffNote.create({
+    data: {
+      learnerId: payment.userId,
+      authorId: staff.id,
+      body: `WeWIN chưa xác nhận chuyển khoản mã ${payment.code} · bởi ${staff.name}. Học viên có thể báo lại sau khi chuyển.`,
+    },
+  });
+  return "rejected";
 }

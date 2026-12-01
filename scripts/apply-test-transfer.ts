@@ -25,13 +25,13 @@ async function main() {
           include: { user: { select: { email: true, status: true, accessEndsAt: true, activatedAt: true, name: true } } },
         })
       : await prisma.payment.findFirst({
-          where: { status: "PENDING" },
+          where: { status: { in: ["PENDING", "CLAIMED"] } },
           orderBy: { createdAt: "desc" },
           include: { user: { select: { email: true, status: true, accessEndsAt: true, activatedAt: true, name: true } } },
         });
 
     if (!payment) {
-      console.error(codeArg ? `No payment ${codeArg}` : "No PENDING payment");
+      console.error(codeArg ? `No payment ${codeArg}` : "No PENDING/CLAIMED payment");
       process.exit(1);
     }
 

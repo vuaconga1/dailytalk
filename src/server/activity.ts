@@ -10,6 +10,7 @@ export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
   ACCOUNT_CREATED: "Tạo tài khoản",
   ACCOUNT_DELETED: "Xóa tài khoản",
   LESSON_STARTED: "Bắt đầu buổi học",
+  PAYMENT_CLAIMED: "Báo đã chuyển khoản",
   PAYMENT_PAID: "Thanh toán",
   PACKAGE_ACTIVATED: "Kích hoạt gói học",
 };

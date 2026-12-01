@@ -75,6 +75,7 @@ model User {
   notesAbout        StaffNote[]        @relation("NoteLearner")
   notesWritten      StaffNote[]        @relation("NoteAuthor")
   payments          Payment[]
+  paymentsReviewed  Payment[]          @relation("PaymentReviewer")
   activityLogs      ActivityLog[]
 
   @@index([role, status])
@@ -245,6 +246,7 @@ enum ActivityAction {
   ACCOUNT_CREATED
   ACCOUNT_DELETED
   LESSON_STARTED
+  PAYMENT_CLAIMED
   PAYMENT_PAID
   PACKAGE_ACTIVATED
 }
@@ -319,28 +321,37 @@ model StaffNote {
 
 enum PaymentStatus {
   PENDING
+  /// Learner reported “đã chuyển khoản”; waiting for staff (or SePay) confirmation.
+  CLAIMED
   PAID
 }
 
 /// One QR bank-transfer order. `code` is the transfer message that matches incoming transfers to it.
 model Payment {
-  id        String         @id @default(cuid())
-  code      String         @unique
-  userId    String
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id           String         @id @default(cuid())
+  code         String         @unique
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// "email" | "full" — see src/domain/payment.ts
-  planId    String
+  planId       String
   /// Access days granted when this order is paid
-  days      Int
+  days         Int
   /// VND
-  amount    Int
-  status    PaymentStatus  @default(PENDING)
-  paidAt    DateTime?
-  createdAt DateTime       @default(now())
-  transfers BankTransfer[]
+  amount       Int
+  status       PaymentStatus  @default(PENDING)
+  paidAt       DateTime?
+  /// When the learner confirmed “Tôi đã chuyển khoản”.
+  claimedAt    DateTime?
+  /// When staff approved a claimed payment (null if SePay auto-paid).
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewedBy   User?          @relation("PaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime       @default(now())
+  transfers    BankTransfer[]
 
   @@index([userId, status])
   @@index([userId, planId, status])
+  @@index([status, claimedAt])
 }
 
 /// Incoming transfer reported by the bank webhook (SePay); `id` makes each report idempotent.
