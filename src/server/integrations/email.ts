@@ -17,7 +17,8 @@ export function emailFrom(): string {
 }
 
 export type SendEmailInput = {
-  to: string;
+  /** Single recipient or several (one email to everyone, e.g. office + staff). */
+  to: string | string[];
   subject: string;
   text: string;
   html?: string;
@@ -54,14 +55,17 @@ ${lines}${button}
 }
 
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  const recipients = (Array.isArray(input.to) ? input.to : [input.to])
+    .map((r) => r.trim())
+    .filter((r) => r && !r.endsWith("@demo.invalid"));
   const key = env("RESEND_API_KEY");
   const from = env("EMAIL_FROM");
   if (!key || !from) {
     const reason = "Email dry-run (thiếu RESEND_API_KEY hoặc EMAIL_FROM)";
-    console.info("[email]", reason, { to: input.to, subject: input.subject });
+    console.info("[email]", reason, { to: recipients, subject: input.subject });
     return { ok: false, dryRun: true, reason };
   }
-  if (!input.to || input.to.endsWith("@demo.invalid")) {
+  if (!recipients.length) {
     return { ok: false, dryRun: true, reason: "Bỏ qua email demo / thiếu địa chỉ" };
   }
 
@@ -71,7 +75,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from,
-        to: [input.to],
+        to: recipients,
         ...(input.replyTo ? { reply_to: input.replyTo } : {}),
         subject: input.subject.slice(0, 200),
         text: input.text.slice(0, 20_000),

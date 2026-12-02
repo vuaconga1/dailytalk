@@ -19,7 +19,19 @@ function rows(info: RegistrationInfo, submittedAt: Date): [string, string][] {
   ];
 }
 
-/** Emails a new DailyTalk plan registration to the office mailbox (backoffice). */
+/**
+ * Who receives a new registration: the office mailbox plus the staff mailbox.
+ * Override with REGISTRATION_NOTIFY_EMAIL (comma-separated) on Vercel if needed.
+ */
+export function registrationRecipients(): string[] {
+  const override = process.env.REGISTRATION_NOTIFY_EMAIL?.trim();
+  const list = override
+    ? override.split(",").map((r) => r.trim())
+    : [invoiceRecipient(), "zztinszzu@gmail.com"];
+  return [...new Set(list.filter((r) => /.+@.+\..+/.test(r)))];
+}
+
+/** Emails a new DailyTalk plan registration to the office + staff mailboxes. */
 export async function sendRegistrationToOffice(info: RegistrationInfo): Promise<SendEmailResult> {
   const list = rows(info, new Date());
   const text = ["Đăng ký gói học DailyTalk mới (từ wewin.edu.vn):", "", ...list.map(([k, v]) => `${k}: ${v}`)].join("\n");
@@ -36,7 +48,7 @@ ${list
 </table></div></body></html>`;
   const plan = planOf(info.planId);
   return sendEmail({
-    to: invoiceRecipient(),
+    to: registrationRecipients(),
     subject: `[WeWIN] Đăng ký gói DailyTalk · ${info.billing.fullName} · ${plan?.label ?? info.planId}`,
     text,
     html,
