@@ -1,5 +1,5 @@
 import "server-only";
-import { EXPIRING_SOON_DAYS, hasActiveAccess } from "@/domain/access";
+import { EXPIRING_SOON_DAYS, hasActiveAccess, LEARNER_ROLES, STAFF_ROLES } from "@/domain/access";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/db";
 import { shiftDays, vnDate } from "@/lib/time";
@@ -31,6 +31,7 @@ const LIST_SELECT = {
   name: true,
   email: true,
   phone: true,
+  role: true,
   status: true,
   isDemo: true,
   profile: true,
@@ -117,7 +118,7 @@ export async function listLearners(
   sort: LearnerSort = "newest",
 ): Promise<LearnerRow[]> {
   const now = new Date();
-  const and: Prisma.UserWhereInput[] = [{ role: "LEARNER", isDemo: false }];
+  const and: Prisma.UserWhereInput[] = [{ role: { in: [...LEARNER_ROLES] }, isDemo: false }];
   if (filter === "lead") and.push({ status: "LEAD" });
   if (filter === "active" || filter === "support") and.push({ status: "ACTIVE" });
   if (filter === "inactive") and.push({ status: { in: ["PAUSED", "EXPIRED"] } });
@@ -148,9 +149,9 @@ export async function listLearners(
 
 export async function dashboardCounts() {
   const [leads, active, paused, learners] = await Promise.all([
-    prisma.user.count({ where: { role: "LEARNER", isDemo: false, status: "LEAD" } }),
-    prisma.user.count({ where: { role: "LEARNER", isDemo: false, status: "ACTIVE" } }),
-    prisma.user.count({ where: { role: "LEARNER", isDemo: false, status: { in: ["PAUSED", "EXPIRED"] } } }),
+    prisma.user.count({ where: { role: { in: [...LEARNER_ROLES] }, isDemo: false, status: "LEAD" } }),
+    prisma.user.count({ where: { role: { in: [...LEARNER_ROLES] }, isDemo: false, status: "ACTIVE" } }),
+    prisma.user.count({ where: { role: { in: [...LEARNER_ROLES] }, isDemo: false, status: { in: ["PAUSED", "EXPIRED"] } } }),
     listLearners("support"),
   ]);
   return { leads, active, paused, support: learners };
@@ -171,12 +172,13 @@ const DETAIL_ATTEMPT_SELECT = {
 
 export async function learnerDetail(id: string) {
   const user = await prisma.user.findFirst({
-    where: { id, role: "LEARNER" },
+    where: { id, role: { in: [...LEARNER_ROLES] } },
     select: {
       id: true,
       name: true,
       email: true,
       phone: true,
+      role: true,
       status: true,
       isDemo: true,
       profile: true,
@@ -211,7 +213,7 @@ export async function learnerDetail(id: string) {
 
 export async function staffList() {
   return prisma.user.findMany({
-    where: { role: { not: "LEARNER" } },
+    where: { role: { in: STAFF_ROLES } },
     select: { id: true, name: true, email: true, role: true, createdAt: true, _count: { select: { learners: true } } },
     orderBy: [{ role: "asc" }, { name: "asc" }],
   });

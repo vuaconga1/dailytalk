@@ -1,5 +1,6 @@
 import "server-only";
 import type { ActivityAction, Prisma } from "@/generated/prisma/client";
+import { isLearnerRole } from "@/domain/access";
 import { prisma } from "@/server/db";
 
 export const ACTIVITY_ACTION_LABELS: Record<ActivityAction, string> = {
@@ -158,7 +159,7 @@ export async function listActivityGroups(filters: ActivityFilters, take = 800): 
       ip: row.ip,
       createdAt: row.createdAt,
     };
-    const learnerId = row.userId && row.user?.role === "LEARNER" ? row.userId : null;
+    const learnerId = row.userId && row.user && isLearnerRole(row.user.role) ? row.userId : null;
     const existing = groups.get(key);
     if (!existing) {
       groups.set(key, {

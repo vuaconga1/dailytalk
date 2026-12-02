@@ -1,9 +1,11 @@
 import { Problem } from "@/lib/errors";
 import {
-  AUDIENCES,
+  ALL_AUDIENCES,
+  ALL_GOALS,
+  audienceOptionsFor,
   FREQUENCIES,
   GENDERS,
-  GOALS,
+  goalOptionsFor,
   GRADE_LEVELS,
   INDUSTRIES,
   isTeachingPosition,
@@ -107,8 +109,8 @@ export function readProfileInput(body: Record<string, unknown>): ProfileInput {
     industry_other: industryOther,
     position,
     position_other: positionOther,
-    audiences: ids(body, "audiences", new Set(AUDIENCES.map((a) => a.id)), "đối tượng giao tiếp"),
-    goals: ids(body, "goals", new Set(GOALS.map((g) => g.id)), `mục tiêu học ${lang}`),
+    audiences: ids(body, "audiences", new Set(audienceOptionsFor(industry).map((a) => a.id)), "đối tượng giao tiếp"),
+    goals: ids(body, "goals", new Set(goalOptionsFor(industry).map((g) => g.id)), `mục tiêu học ${lang}`),
     learning_language: learningLanguage,
     ...(gradeLevel && teachingPurposes ? { grade_level: gradeLevel, teaching_purposes: teachingPurposes } : {}),
     self_level: selfLevel,
@@ -137,8 +139,8 @@ export function profileLabels(
   return {
     industry: p.industry === OTHER ? p.industry_other : (sector?.label ?? p.industry),
     position: p.position === OTHER ? p.position_other : (sector?.positions.find((x) => x.id === p.position)?.label ?? p.position),
-    audiences: p.audiences.map((a) => labelOf(AUDIENCES, a) ?? a),
-    goals: p.goals.map((g) => labelOf(GOALS, g) ?? g),
+    audiences: p.audiences.map((a) => labelOf(ALL_AUDIENCES, a) ?? a),
+    goals: p.goals.map((g) => labelOf(ALL_GOALS, g) ?? g),
     grade: p.grade_level ? (GRADE_LEVELS.find((item) => item.id === p.grade_level)?.label ?? p.grade_level) : undefined,
     teaching_purposes: (p.teaching_purposes ?? []).map((id) => TEACHING_PURPOSES.find((item) => item.id === id)?.label ?? id),
   };

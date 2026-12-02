@@ -188,6 +188,7 @@ export function LearnersTable({ learners, canDelete }: Props) {
                   </td>
                   <td>
                     <span className={`badge ${l.status === "ACTIVE" ? "" : "badge-gold"}`}>{l.statusLabel}</span>
+                    {l.role === "VIP" && <span className="badge badge-gold ml-1">V.I.P</span>}
                   </td>
                   <td>
                     <TermCell row={l} />

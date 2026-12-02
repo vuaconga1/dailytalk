@@ -4,6 +4,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getTodayAttempt } from "@/server/learning/lessons";
 import { notify, type NotifyOutcome } from "@/server/notify";
 import { prisma } from "@/server/db";
+import { isLearnerRole, LEARNER_ROLES } from "@/domain/access";
 import { isCurrentProfile } from "@/domain/profile";
 import { REMIND_LATE_MIN, REMIND_LEAD_MIN, scheduleStudyReminder, type ScheduleResult } from "@/server/integrations/qstash";
 import { minutesOf, shiftDays, vnDate, vnMinuteOfDay, weekStartOf } from "@/lib/time";
@@ -33,7 +34,7 @@ export async function expireAccounts(now = new Date()): Promise<number> {
 
 function isReminderLearner(user: SessionUser): user is SessionUser & { profile: NonNullable<SessionUser["profile"]> } {
   return (
-    user.role === "LEARNER" &&
+    isLearnerRole(user.role) &&
     !user.isDemo &&
     (user.status === "ACTIVE" || user.status === "LEAD") &&
     Boolean(user.plan) &&
@@ -131,7 +132,7 @@ export type EnsureSchedulesResult = { checked: number; scheduled: number; skippe
 /** Daily safety net: ensure every eligible learner has a QStash reminder queued. Deduped per day. */
 export async function ensureStudySchedules(): Promise<EnsureSchedulesResult> {
   const rows = await prisma.user.findMany({
-    where: { role: "LEARNER", isDemo: false, status: { in: ["ACTIVE", "LEAD"] }, plan: { not: Prisma.DbNull } },
+    where: { role: { in: [...LEARNER_ROLES] }, isDemo: false, status: { in: ["ACTIVE", "LEAD"] }, plan: { not: Prisma.DbNull } },
     select: SESSION_USER_SELECT,
   });
   const result: EnsureSchedulesResult = { checked: 0, scheduled: 0, skipped: 0, failed: 0 };
@@ -156,7 +157,7 @@ export type StudyJobResult = { checked: number; prepared: number; reminders: Rec
 export async function runStudyJobs(now = new Date()): Promise<StudyJobResult> {
   const minute = vnMinuteOfDay(now);
   const rows = await prisma.user.findMany({
-    where: { role: "LEARNER", isDemo: false, status: { in: ["ACTIVE", "LEAD"] }, plan: { not: Prisma.DbNull } },
+    where: { role: { in: [...LEARNER_ROLES] }, isDemo: false, status: { in: ["ACTIVE", "LEAD"] }, plan: { not: Prisma.DbNull } },
     select: SESSION_USER_SELECT,
   });
   const result: StudyJobResult = {
@@ -203,7 +204,7 @@ export async function buildWeeklyReports(weekStart: string): Promise<number> {
   const weekEnd = shiftDays(weekStart, 6);
   const learners = await prisma.user.findMany({
     where: {
-      role: "LEARNER",
+      role: { in: [...LEARNER_ROLES] },
       isDemo: false,
       weeklyReports: { none: { weekStart } },
       OR: [{ status: "ACTIVE" }, { attempts: { some: { localDate: { gte: weekStart, lte: weekEnd } } } }],

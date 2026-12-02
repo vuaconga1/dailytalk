@@ -11,10 +11,12 @@ import {
   type PaymentView,
   type ReminderChannel,
 } from "@/domain/payment";
+import { parseStoredInvoice, validateInvoice, type InvoiceFieldErrors } from "@/domain/invoice";
 import { Problem } from "@/lib/errors";
 import { vnDate } from "@/lib/time";
 import { logActivityLater } from "@/server/activity";
 import { prisma } from "@/server/db";
+import { sendInvoiceToOffice } from "@/server/invoice";
 import { appUrl, enqueueStudyReminder } from "@/server/jobs";
 import { notify } from "@/server/notify";
 
@@ -69,6 +71,7 @@ export function toPaymentView(p: Payment): PaymentView {
     channels: plan?.channels ?? (planId === "full" ? (["email", "zalo"] as ReminderChannel[]) : (["email"] as ReminderChannel[])),
     status: p.status,
     claimedAt: p.claimedAt?.toISOString() ?? null,
+    invoice: p.invoiceRequested ? parseStoredInvoice(p.invoice) : null,
     qrUrl: bank ? qrUrl(bank, p) : null,
     bank: bank && { name: bank.name, accountNo: bank.accountNo, accountName: bank.accountName },
   };
@@ -109,7 +112,7 @@ export async function findPayment(userId: string, code: unknown): Promise<Paymen
   return payment;
 }
 
-type Activated = { userId: string; name: string; packageName: string; amount: number; code: string };
+type Activated = { paymentId: string; userId: string; name: string; packageName: string; amount: number; code: string };
 
 type PayTx = Prisma.TransactionClient;
 
@@ -159,7 +162,7 @@ async function markPaidAndActivate(
       body: opts.noteBody,
     },
   });
-  return { userId: user.id, name: user.name, packageName, amount: payment.amount, code: payment.code };
+  return { paymentId: payment.id, userId: user.id, name: user.name, packageName, amount: payment.amount, code: payment.code };
 }
 
 async function afterPaid(activated: Activated): Promise<void> {
@@ -178,6 +181,7 @@ async function afterPaid(activated: Activated): Promise<void> {
     { emailSubject: "Lộ trình Daily Speaking đã được kích hoạt", emailCtaUrl: todayUrl },
   ).catch((error: unknown) => console.error("payment notify", error));
   await enqueueStudyReminder(userId).catch((error: unknown) => console.error("schedule reminder", error));
+  await sendInvoiceToOffice(activated.paymentId).catch((error: unknown) => console.error("invoice send", error));
 }
 
 export type IncomingTransfer = { id: string; amount: number; content: string; reference: string | null; raw: Prisma.InputJsonValue };
@@ -219,6 +223,36 @@ export async function recordTransfer(t: IncomingTransfer): Promise<TransferOutco
   return outcome;
 }
 
+export class InvoiceValidationError extends Problem {
+  constructor(public fields: InvoiceFieldErrors) {
+    super(Object.values(fields)[0]?.message ?? "Thông tin hóa đơn không hợp lệ.");
+  }
+}
+
+/**
+ * Attaches (or removes, when `invoice` is null) the e-invoice request on an unpaid order.
+ * The details are re-validated here; delivery to the office happens once the order is paid.
+ */
+export async function savePaymentInvoice(userId: string, code: unknown, invoice: unknown): Promise<Payment> {
+  const payment = await findPayment(userId, code);
+  if (payment.status !== "PENDING") {
+    throw new Problem(
+      payment.status === "PAID" ? "Giao dịch đã thanh toán, không thể thay đổi thông tin hóa đơn." : "Giao dịch đang chờ duyệt, không thể thay đổi thông tin hóa đơn.",
+    );
+  }
+  let data: Prisma.PaymentUpdateManyMutationInput;
+  if (invoice === null) {
+    data = { invoiceRequested: false, invoice: Prisma.DbNull, invoiceSentAt: null };
+  } else {
+    const result = validateInvoice(invoice);
+    if (!result.ok) throw new InvoiceValidationError(result.errors);
+    data = { invoiceRequested: true, invoice: result.value, invoiceSentAt: null };
+  }
+  const { count } = await prisma.payment.updateMany({ where: { id: payment.id, userId, status: "PENDING" }, data });
+  if (!count) throw new Problem("Không thể lưu thông tin hóa đơn lúc này. Vui lòng thử lại.");
+  return findPayment(userId, payment.code);
+}
+
 /** Learner reports they already transferred; staff (or SePay) still confirms before unlock. */
 export async function claimPayment(userId: string, code: unknown): Promise<Payment> {
   const payment = await findPayment(userId, code);
@@ -249,56 +283,6 @@ export async function claimPayment(userId: string, code: unknown): Promise<Payme
     });
   }
   return latest;
-}
-
-export type ClaimQueueRow = {
-  id: string;
-  code: string;
-  amount: number;
-  planId: string;
-  planLabel: string;
-  days: number;
-  status: PaymentStatus;
-  claimedAt: string | null;
-  createdAt: string;
-  user: { id: string; name: string; email: string; phone: string | null };
-};
-
-/** Lean admin queue: claimed transfers waiting for staff (plus optional recent approvals). */
-export async function listPaymentClaims(take = 100): Promise<ClaimQueueRow[]> {
-  const rows = await prisma.payment.findMany({
-    where: {
-      OR: [
-        { status: "CLAIMED" },
-        { status: "PAID", claimedAt: { not: null }, reviewedAt: { not: null } },
-      ],
-    },
-    orderBy: [{ status: "asc" }, { claimedAt: "desc" }, { createdAt: "desc" }],
-    take,
-    select: {
-      id: true,
-      code: true,
-      amount: true,
-      planId: true,
-      days: true,
-      status: true,
-      claimedAt: true,
-      createdAt: true,
-      user: { select: { id: true, name: true, email: true, phone: true } },
-    },
-  });
-  return rows.map((row) => ({
-    id: row.id,
-    code: row.code,
-    amount: row.amount,
-    planId: row.planId,
-    planLabel: planOf(row.planId)?.label ?? row.planId,
-    days: row.days,
-    status: row.status,
-    claimedAt: row.claimedAt?.toISOString() ?? null,
-    createdAt: row.createdAt.toISOString(),
-    user: row.user,
-  }));
 }
 
 export type ApproveOutcome = "paid" | "already_paid" | "not_claimed";

@@ -1,5 +1,5 @@
 import { authedRoute, json, readJson } from "@/server/http/api";
-import { FINISH_GRACE_MS, LAST_STUDY_DAY } from "@/domain/access";
+import { FINISH_GRACE_MS, LAST_STUDY_DAY, LEARNER_ROLES } from "@/domain/access";
 import { demoSummary, summarize } from "@/server/ai/coach";
 import { aiConfig, isDemo } from "@/server/ai/config";
 import { AIError, Problem } from "@/lib/errors";
@@ -58,7 +58,7 @@ export const POST = authedRoute(async (req, user) => {
     await updateWorkingLevel(learner.id, learner.profile);
     if (attempt.day >= LAST_STUDY_DAY && !OPEN_ALL_DAYS) {
       await prisma.user.updateMany({
-        where: { id: learner.id, role: "LEARNER", isDemo: false, lockAt: null },
+        where: { id: learner.id, role: { in: [...LEARNER_ROLES] }, isDemo: false, lockAt: null },
         data: { lockAt: new Date(Date.now() + FINISH_GRACE_MS) },
       });
     }

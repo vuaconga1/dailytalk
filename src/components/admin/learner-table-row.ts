@@ -1,4 +1,5 @@
 import { daysLeft } from "@/domain/access";
+import type { Role } from "@/generated/prisma/client";
 import { formatVnDate, vnDate } from "@/lib/time";
 
 export type LearnerTableRow = {
@@ -6,6 +7,7 @@ export type LearnerTableRow = {
   name: string;
   email: string;
   phone: string | null;
+  role: Role;
   status: "LEAD" | "ACTIVE" | "PAUSED" | "EXPIRED";
   statusLabel: string;
   packageName: string | null;
@@ -27,6 +29,7 @@ export function toLearnerTableRow(
     name: string;
     email: string;
     phone: string | null;
+    role: LearnerTableRow["role"];
     status: LearnerTableRow["status"];
     packageName: string | null;
     accessEndsAt: Date | null;
@@ -48,6 +51,7 @@ export function toLearnerTableRow(
     name: learner.name,
     email: learner.email,
     phone: learner.phone,
+    role: learner.role,
     status: learner.status,
     statusLabel: opts.statusLabel,
     packageName: learner.packageName,

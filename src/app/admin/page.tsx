@@ -5,6 +5,7 @@ import {
   type AdminConsoleTabItem,
 } from "@/components/admin/admin-console-tabs";
 import { ActivityPanel } from "@/components/admin/panels/activity-panel";
+import { InvoicesPanel } from "@/components/admin/panels/invoices-panel";
 import { LearnersPanel } from "@/components/admin/panels/learners-panel";
 import { OverviewPanel } from "@/components/admin/panels/overview-panel";
 import { StaffPanel } from "@/components/admin/panels/staff-panel";
@@ -19,6 +20,7 @@ const TAB_META: Record<
   learners: { title: "Danh sách học viên.", permission: "viewLearners" },
   staff: { title: "Nhân sự & phân quyền.", permission: "manageStaff" },
   activity: { title: "Nhật ký hoạt động.", permission: "viewActivity" },
+  invoices: { title: "Hóa đơn thanh toán.", permission: "manageLearners" },
 };
 
 const TAB_IDS = Object.keys(TAB_META) as AdminConsoleTab[];
@@ -34,6 +36,7 @@ type Props = {
     q?: string;
     c?: string;
     sort?: string;
+    inv?: string;
     from?: string;
     to?: string;
   }>;
@@ -52,6 +55,7 @@ export default async function AdminHome({ searchParams }: Props) {
       { id: "learners", label: "Học viên" },
       { id: "staff", label: "Nhân sự" },
       { id: "activity", label: "Nhật ký" },
+      { id: "invoices", label: "Hóa đơn thanh toán" },
     ] as const
   ).filter((t) => can(user.role, TAB_META[t.id].permission));
 
@@ -73,6 +77,7 @@ export default async function AdminHome({ searchParams }: Props) {
         <LearnersPanel staff={user} filter={params.filter} q={params.q} c={params.c} sort={params.sort} />
       )}
       {tab === "staff" && <StaffPanel />}
+      {tab === "invoices" && <InvoicesPanel view={params.inv === "without" ? "without" : "with"} />}
       {tab === "activity" && <ActivityPanel q={params.q} from={params.from} to={params.to} />}
     </section>
   );

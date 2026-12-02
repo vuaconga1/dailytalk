@@ -1,4 +1,5 @@
 import { json, readJson, staffRoute } from "@/server/http/api";
+import { LEARNER_ROLES } from "@/domain/access";
 import { consultantFrom, createLearner, deleteLearner, packageAndChannels, readTerm, text } from "@/server/accounts";
 import { Problem } from "@/lib/errors";
 import { logActivityLater } from "@/server/activity";
@@ -64,7 +65,7 @@ export const PATCH = staffRoute("manageLearners", async (req, staff) => {
   const action = body.action as Action;
   if (!ACTIONS.includes(action)) throw new Problem("Thao tác không hợp lệ.");
   const learner = await prisma.user.findFirst({
-    where: { id: String(body.id ?? ""), role: "LEARNER", isDemo: false },
+    where: { id: String(body.id ?? ""), role: { in: [...LEARNER_ROLES] }, isDemo: false },
     select: {
       id: true,
       name: true,

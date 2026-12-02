@@ -1,15 +1,18 @@
 import { CheckoutSteps } from "@/components/onboarding/checkout-steps";
 import { PaymentPanel } from "@/components/payment/payment-panel";
-import { notFound } from "next/navigation";
-import { isTrial, PAYMENT_ENABLED } from "@/domain/access";
+import { notFound, redirect } from "next/navigation";
+import { isTrial, isVip, PAYMENT_ENABLED } from "@/domain/access";
 import type { PlanId } from "@/domain/payment";
+import { prisma } from "@/server/db";
 import { requirePlan } from "@/server/http/page-guards";
 
 export default async function PaymentPage() {
   if (!PAYMENT_ENABLED) notFound();
   const user = await requirePlan();
+  if (isVip(user.role)) redirect("/today");
   const trial = isTrial(user);
   const defaultPlanId: PlanId = "full";
+  const contact = await prisma.user.findUnique({ where: { id: user.id }, select: { phone: true } });
 
   return (
     <section className="mx-auto w-full min-w-0 max-w-[1040px]">
@@ -23,7 +26,13 @@ export default async function PaymentPage() {
         </p>
       </div>
       {trial && <CheckoutSteps current={1} formDone />}
-      <PaymentPanel defaultPlanId={defaultPlanId} trial={trial} />
+      <PaymentPanel
+        defaultPlanId={defaultPlanId}
+        trial={trial}
+        defaultName={user.isDemo ? "" : user.name}
+        defaultPhone={contact?.phone ?? ""}
+        defaultEmail={user.isDemo ? "" : user.email}
+      />
     </section>
   );
 }

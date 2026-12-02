@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api, errorMessage } from "@/client/api";
 import { formatVnd, PLANS, type PlanId, type PaymentView } from "@/domain/payment";
 import { TRIAL_STUDY_DAYS } from "@/domain/access";
+import { InvoiceSection } from "@/components/payment/invoice-section";
 
 const POLL_MS = 10_000;
 
@@ -44,13 +45,23 @@ function channelLabel(channels: string[]): string {
   return "Không nhắc học tự động";
 }
 
-export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; trial: boolean }) {
+type PanelProps = {
+  defaultPlanId: PlanId;
+  trial: boolean;
+  /** Account name, phone and email, prefilled in the e-invoice form (editable). */
+  defaultName: string;
+  defaultPhone: string;
+  defaultEmail: string;
+};
+
+export function PaymentPanel({ defaultPlanId, trial, defaultName, defaultPhone, defaultEmail }: PanelProps) {
   const router = useRouter();
   const [planId, setPlanId] = useState<PlanId>(defaultPlanId);
   const [payment, setPayment] = useState<PaymentView | null>(null);
   const [error, setError] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [claiming, setClaiming] = useState(false);
+  const [invoiceOn, setInvoiceOn] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -119,6 +130,8 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
   }
 
   const selectedPlan = payment ? PLANS.find((p) => p.id === payment.planId) : undefined;
+  // The QR stays hidden until the requested e-invoice details are saved, so a paid order always has them.
+  const invoiceBlocking = invoiceOn && !payment?.invoice && !claimed;
   const testCharge = Boolean(payment && selectedPlan && selectedPlan.amount !== payment.amount);
 
   return (
@@ -145,6 +158,15 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
             </button>
           ))}
         </div>
+        <InvoiceSection
+          payment={payment}
+          defaultName={defaultName}
+          defaultPhone={defaultPhone}
+          defaultEmail={defaultEmail}
+          enabled={invoiceOn}
+          onToggle={setInvoiceOn}
+          onPaymentChange={setPayment}
+        />
         {trial && (
           <div className="mt-6 border-t border-slate-100 pt-5">
             <p className="mb-3 text-sm text-muted">
@@ -168,11 +190,17 @@ export function PaymentPanel({ defaultPlanId, trial }: { defaultPlanId: PlanId; 
             {error}
           </div>
         )}
-        {!payment && !error && <p className="py-16 text-center text-sm text-muted">Đang tạo mã thanh toán…</p>}
-        {payment && !payment.qrUrl && (
+        {!payment && !error && !invoiceBlocking && <p className="py-16 text-center text-sm text-muted">Đang tạo mã thanh toán…</p>}
+        {invoiceBlocking && (
+          <p className="note">
+            Bạn đã chọn xuất hóa đơn điện tử. Vui lòng điền đủ và bấm <b>Lưu thông tin hóa đơn</b> ở bước 1 để hiển thị mã QR thanh
+            toán.
+          </p>
+        )}
+        {payment && !payment.qrUrl && !invoiceBlocking && (
           <p className="note">Cổng thanh toán chưa được cấu hình. Vui lòng liên hệ chuyên viên WeWIN để được hỗ trợ.</p>
         )}
-        {payment?.qrUrl && payment.bank && (
+        {payment?.qrUrl && payment.bank && !invoiceBlocking && (
           <>
             {testCharge && selectedPlan && (
               <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">

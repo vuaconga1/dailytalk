@@ -1,5 +1,5 @@
 import type { Role } from "@/generated/prisma/client";
-import { ADMIN_MIN_PASSWORD, STAFF_ROLES } from "@/domain/access";
+import { ADMIN_MIN_PASSWORD, isLearnerRole, STAFF_ROLES } from "@/domain/access";
 import { json, readJson, staffRoute } from "@/server/http/api";
 import { hashPassword } from "@/server/auth";
 import { Problem } from "@/lib/errors";
@@ -15,7 +15,7 @@ export const POST = staffRoute("manageStaff", async (req) => {
   if (!name || name.length > 80) throw new Problem("Tên cần từ 1 đến 80 ký tự.");
   const { email, password } = readCredentials(body, ADMIN_MIN_PASSWORD);
   const existing = await prisma.user.findUnique({ where: { email }, select: { role: true } });
-  if (existing?.role === "LEARNER") throw new Problem("Email này đang là tài khoản học viên.", 409);
+  if (existing && isLearnerRole(existing.role)) throw new Problem("Email này đang là tài khoản học viên.", 409);
   const passwordHash = await hashPassword(password);
   await prisma.user.upsert({
     where: { email },

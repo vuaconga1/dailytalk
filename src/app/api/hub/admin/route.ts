@@ -31,6 +31,7 @@ function leanLearner(row: Awaited<ReturnType<typeof listLearners>>[number]) {
     name: row.name,
     email: row.email,
     phone: row.phone,
+    role: row.role,
     status: row.status,
     packageName: row.packageName,
     activatedAt: row.activatedAt?.toISOString() ?? null,

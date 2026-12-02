@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { canUsePracticeRooms } from "@/domain/access";
+import { canUsePracticeRooms, isVip, PAYMENT_ENABLED } from "@/domain/access";
 import { SHADOWING_LANGUAGE_LABELS, type ShadowingLanguage } from "@/domain/shadowing/types";
 import { requireUser } from "@/server/http/page-guards";
 import { listCatalog } from "@/server/shadowing/store";
@@ -8,7 +8,7 @@ import { ShadowingLocked } from "./locked";
 
 export default async function ShadowingIndexPage({ searchParams }: { searchParams: Promise<{ lang?: string }> }) {
   const user = await requireUser();
-  if (!canUsePracticeRooms(user)) return <ShadowingLocked />;
+  if (!canUsePracticeRooms(user)) return <ShadowingLocked offerPayment={PAYMENT_ENABLED && !isVip(user.role)} />;
   const sp = await searchParams;
   const requested: ShadowingLanguage | null = sp.lang === "zh" ? "zh" : sp.lang === "en" ? "en" : null;
   const lang: ShadowingLanguage = requested ?? "en";

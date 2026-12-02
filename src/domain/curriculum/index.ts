@@ -215,8 +215,12 @@ function audiencesFor(profile: LearnerProfile): Audience[] {
   const purposes = profile.teaching_purposes ?? [];
   const gated = purposes.length > 0;
   const allow = new Set<Audience>();
+  // Education audiences drive the same lesson counterpart as the work audiences they replace.
+  const expanded = new Set(profile.audiences);
+  if (expanded.has("students") || expanded.has("foreign_students")) expanded.add("customers");
+  if (expanded.has("parents") || expanded.has("education_partners")) expanded.add("partners");
   for (const audience of WORK_AUDIENCES) {
-    if (!profile.audiences.includes(audience)) continue;
+    if (!expanded.has(audience)) continue;
     if (gated && audience === "partners" && !purposes.includes("talk_parents")) continue;
     if (gated && audience === "colleagues" && !purposes.includes("talk_colleagues")) continue;
     if (gated && audience === "managers" && !purposes.includes("report_manager")) continue;

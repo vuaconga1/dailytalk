@@ -22,6 +22,11 @@ const GOAL_SKILLS: Record<string, [SkillId, number, string][]> = {
   negotiation: [["politeness", 2, "đàm phán cần mềm mỏng mà vẫn rõ ràng"], ["fluency", 2, "cần trình bày lập luận mạch lạc"]],
   interview: [["fluency", 2, "phỏng vấn cần kể kinh nghiệm mạch lạc"], ["structure", 1, "câu trả lời cần đúng cấu trúc"]],
   messaging: [["structure", 2, "tin nhắn, email cần câu đúng và rõ"], ["vocabulary", 1, "cần cụm từ chuẩn trong công việc"]],
+  teach_class: [["fluency", 2, "giảng dạy cần nói liền mạch, có cấu trúc"], ["pronunciation", 1, "học viên cần nghe rõ từng từ"]],
+  explain_lessons: [["fluency", 2, "giải thích khái niệm cần diễn đạt rõ ràng từng bước"], ["vocabulary", 1, "cần từ chuyên ngành chính xác"]],
+  assess_students: [["politeness", 2, "nhận xét học viên cần lịch sự, khích lệ"], ["structure", 1, "cần nêu rõ điểm đúng và điểm cần sửa"]],
+  support_students: [["reflex", 1, "hỗ trợ học viên cần phản xạ nhanh"], ["politeness", 1, "động viên học viên cần cách nói gần gũi"]],
+  academic_exchange: [["fluency", 2, "trao đổi chuyên môn cần trình bày mạch lạc"], ["vocabulary", 1, "cần từ học thuật chính xác"]],
 };
 
 const AUDIENCE_SKILLS: Record<string, [SkillId, number, string][]> = {
@@ -31,6 +36,10 @@ const AUDIENCE_SKILLS: Record<string, [SkillId, number, string][]> = {
   colleagues: [["reflex", 1, "trao đổi hằng ngày với đồng nghiệp"]],
   recruiters: [["fluency", 1, "bạn cần gây ấn tượng với nhà tuyển dụng"]],
   travel: [["listening", 1, "đi công tác gặp nhiều giọng nói khác nhau"]],
+  students: [["reflex", 1, "giảng dạy cần phản hồi nhanh với học viên"]],
+  foreign_students: [["listening", 1, "học viên quốc tế có nhiều giọng khác nhau"]],
+  parents: [["politeness", 2, "trao đổi với phụ huynh cần lịch sự, rõ ràng"]],
+  education_partners: [["vocabulary", 1, "đối tác đào tạo cần từ chuyên ngành"], ["politeness", 1, "làm việc với đối tác cần cách nói chuyên nghiệp"]],
 };
 
 const LEVEL_SUMMARY: Record<string, string> = {

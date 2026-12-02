@@ -12,7 +12,7 @@ export const MAX_TURNS = 20;
 export const OPEN_ALL_DAYS = process.env.OPEN_ALL_DAYS?.trim() !== "false";
 
 /** The testing switch never opens paid days to a trial learner. */
-export function openAllDaysFor(user: Pick<SessionUser, "isDemo" | "status">): boolean {
+export function openAllDaysFor(user: Pick<SessionUser, "isDemo" | "status" | "role">): boolean {
   return OPEN_ALL_DAYS && !isTrial(user);
 }
 /** A crashed request must not lock a practice session forever. */

@@ -1,7 +1,8 @@
 import { authedRoute, json, readJson } from "@/server/http/api";
-import { DEFAULT_PACKAGE_DAYS, isTrial, PAYMENT_ENABLED } from "@/domain/access";
+import { DEFAULT_PACKAGE_DAYS, isTrial, isVip, PAYMENT_ENABLED } from "@/domain/access";
 import { classify } from "@/domain/classify";
 import { buildPlan } from "@/domain/curriculum";
+import { fullPlanAccess, packageNameOf } from "@/domain/payment";
 import { Prisma } from "@/generated/prisma/client";
 import { Problem } from "@/lib/errors";
 import { prisma } from "@/server/db";
@@ -28,9 +29,19 @@ export const POST = authedRoute(async (req, user) => {
   const profile: LearnerProfile = { ...input, classification, working_level: classification.level };
   const plan = await buildPlan(profile);
   const now = new Date();
+  // VIP skips checkout: the 500k plan (email + Zalo, every feature) is applied on the first profile save.
+  const grantFull = isVip(user.role) && !user.isDemo && (user.status !== "ACTIVE" || user.packageName !== packageNameOf("full"));
+  const full = grantFull ? fullPlanAccess(now, user) : null;
   // Auto-activate when QR payment is off: open email reminders (not legacy Zalo-only []).
-  const activation =
-    !PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo
+  const activation = full
+    ? {
+        status: full.status,
+        packageName: full.packageName,
+        reminderChannels: full.reminderChannels,
+        accessEndsAt: full.accessEndsAt,
+        ...(user.status === "ACTIVE" ? {} : { activatedAt: now, lockAt: null }),
+      }
+    : !PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo
       ? {
           status: "ACTIVE" as const,
           packageName: `Gói email ${DEFAULT_PACKAGE_DAYS} ngày`,
@@ -57,8 +68,8 @@ export const POST = authedRoute(async (req, user) => {
     if (!count) throw new Problem("Lộ trình đã được tạo.", 409);
   }
   if (profile.reminders) await enqueueStudyReminder(user.id);
-  // Payment on: LEAD goes to QR checkout. Payment off: already activated above → show roadmap.
+  // Payment on: LEAD goes to QR checkout. VIP and payment-off accounts go straight to the roadmap.
   const next =
-    PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo ? "/payment" : "/onboarding/result";
+    !isVip(user.role) && PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo ? "/payment" : "/onboarding/result";
   return json({ ok: true, next });
 });

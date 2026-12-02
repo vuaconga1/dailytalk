@@ -7,11 +7,13 @@ import { EMAIL_MAX, PHONE_MAX } from "@/domain/contact";
 import { isLightPace } from "@/domain/pace";
 import { MAX_AGE, MIN_AGE, NAME_MAX } from "@/domain/profile";
 import {
-  AUDIENCES,
+  ALL_AUDIENCES,
+  ALL_GOALS,
+  audienceOptionsFor,
   DURATIONS,
   FREQUENCIES,
   GENDERS,
-  GOALS,
+  goalOptionsFor,
   GRADE_LEVELS,
   INDUSTRIES,
   isTeachingPosition,
@@ -135,12 +137,18 @@ export function OnboardingForm({
   initial,
 }: Props) {
   const router = useRouter();
-  const [form, setForm] = useState<Form>({
-    ...EMPTY,
-    name: defaultName,
-    phone: defaultPhone,
-    reminder_email: defaultEmail,
-    ...initial,
+  const [form, setForm] = useState<Form>(() => {
+    const next: Form = {
+      ...EMPTY,
+      name: defaultName,
+      phone: defaultPhone,
+      reminder_email: defaultEmail,
+      ...initial,
+    };
+    // Sign-up already collected these. Keep them when a saved profile left the field blank.
+    if (!next.name.trim()) next.name = defaultName;
+    if (!next.reminder_email.trim()) next.reminder_email = defaultEmail;
+    return next;
   });
   const [step, setStep] = useState<"form" | "confirm">("form");
   const [busy, setBusy] = useState(false);
@@ -196,8 +204,8 @@ export function OnboardingForm({
             ["Cấp đang dạy", GRADE_LEVELS.find((item) => item.id === form.grade_level)?.label ?? ""],
           ] as [string, string][])
         : []),
-      ["Giao tiếp với", form.audiences.map((a) => labelOf(AUDIENCES, a)).join(", ")],
-      ["Mục tiêu", form.goals.map((g) => labelOf(GOALS, g)).join(", ")],
+      ["Giao tiếp với", form.audiences.map((a) => labelOf(ALL_AUDIENCES, a)).join(", ")],
+      ["Mục tiêu", form.goals.map((g) => labelOf(ALL_GOALS, g)).join(", ")],
       ["Trình độ hiện tại", labelOf(LEVELS, form.self_level) ?? ""],
       [`Tần suất dùng ${lang}`, labelOf(FREQUENCIES, form.frequency) ?? ""],
       ["Thời gian học mong muốn", labelOf(DURATIONS, form.duration_months) ?? ""],
@@ -304,7 +312,23 @@ export function OnboardingForm({
             id="industry"
             required
             value={form.industry}
-            onChange={(e) => setForm((f) => ({ ...f, industry: e.target.value, position: "", position_other: "", grade_level: "", teaching_purposes: [] }))}
+            onChange={(e) =>
+              setForm((f) => {
+                const industry = e.target.value;
+                const auditIds = new Set(audienceOptionsFor(industry).map((a) => a.id));
+                const goalIds = new Set(goalOptionsFor(industry).map((g) => g.id));
+                return {
+                  ...f,
+                  industry,
+                  position: "",
+                  position_other: "",
+                  grade_level: "",
+                  teaching_purposes: [],
+                  audiences: f.audiences.filter((a) => auditIds.has(a)),
+                  goals: f.goals.filter((g) => goalIds.has(g)),
+                };
+              })
+            }
           >
             <option value="" disabled>
               Chọn ngành nghề
@@ -368,11 +392,11 @@ export function OnboardingForm({
       </div>
       <div className="field">
         <label>Bạn muốn học {lang} để giao tiếp với ai? (chọn nhiều)</label>
-        <Chips options={AUDIENCES} value={form.audiences} onChange={(v) => set("audiences", v)} />
+        <Chips options={audienceOptionsFor(form.industry)} value={form.audiences} onChange={(v) => set("audiences", v)} />
       </div>
       <div className="field">
         <label>Mục tiêu học {lang} (chọn nhiều)</label>
-        <Chips options={GOALS} value={form.goals} onChange={(v) => set("goals", v)} />
+        <Chips options={goalOptionsFor(form.industry)} value={form.goals} onChange={(v) => set("goals", v)} />
       </div>
       <div className="field">
         <label>Trình độ hiện tại</label>

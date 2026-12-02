@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { AppNav, Crumb } from "@/components/layout/app-nav";
-import { isStaff } from "@/domain/access";
+import { isStaff, isVip } from "@/domain/access";
 import { showsSideAds } from "@/domain/payment";
 import { Brand } from "@/components/layout/brand";
 import { LogoutButton } from "@/components/layout/logout-button";
@@ -63,7 +63,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </span>
               <div className="hidden max-w-[180px] min-w-0 text-left text-xs xl:block">
                 <div className="truncate font-semibold leading-tight text-white">{user.name}</div>
-                <small className="block leading-tight text-slate-300">Học viên WeWIN</small>
+                <small className="block leading-tight text-slate-300">{isVip(user.role) ? "V.I.P" : "Học viên WeWIN"}</small>
               </div>
             </div>
 

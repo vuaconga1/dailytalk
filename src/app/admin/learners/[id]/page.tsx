@@ -40,7 +40,10 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
       </Link>
       <div className="mt-3 mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="page-title">{learner.name}</h1>
+          <h1 className="page-title">
+            {learner.name}
+            {learner.role === "VIP" && <span className="badge badge-gold ml-3 align-middle text-sm">V.I.P</span>}
+          </h1>
           <p className="text-muted">
             {learner.email}
             {learner.phone ? ` · ${learner.phone}` : ""} · đăng ký {formatVnDate(vnDate(learner.createdAt))}

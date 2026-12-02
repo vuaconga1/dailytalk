@@ -1,3 +1,5 @@
+import type { InvoiceInfo } from "@/domain/invoice";
+
 /** Reminder channels unlocked by a paid package (email via Resend and/or Zalo OA). */
 export type ReminderChannel = "email" | "zalo";
 
@@ -42,6 +44,29 @@ export function packageNameOf(planId: PlanId): string {
   return planOf(planId)?.packageName ?? "Gói học";
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * Puts an account on the 500k plan (email + Zalo, no ads, every study feature).
+ * A term that is still running keeps its end date.
+ */
+export function fullPlanAccess(
+  now: Date,
+  current: { status?: string; accessEndsAt?: Date | null; activatedAt?: Date | null } = {},
+) {
+  const plan = planOf("full");
+  if (!plan) throw new Error("Missing full plan");
+  const running = current.status === "ACTIVE" && current.accessEndsAt != null && current.accessEndsAt > now;
+  return {
+    status: "ACTIVE" as const,
+    packageName: plan.packageName,
+    reminderChannels: plan.channels,
+    activatedAt: current.activatedAt ?? now,
+    accessEndsAt: running ? current.accessEndsAt! : new Date(now.getTime() + plan.days * DAY_MS),
+    lockAt: null as null,
+  };
+}
+
 /** Empty channels = legacy/admin accounts that historically used Zalo-only reminders. */
 export function zaloReminderEligible(channels: readonly string[]): boolean {
   return channels.length === 0 || channels.includes("zalo");
@@ -62,9 +87,10 @@ export const SIDE_ADS_MAX_AMOUNT = 99_000;
 export function showsSideAds(user: {
   isDemo: boolean;
   status: string;
+  role?: string;
   packageName?: string | null;
 }): boolean {
-  if (user.isDemo) return false;
+  if (user.isDemo || user.role === "VIP") return false;
   if (user.status === "LEAD") return true;
   const plan = planByPackageName(user.packageName);
   if (plan) return plan.amount <= SIDE_ADS_MAX_AMOUNT;
@@ -104,6 +130,8 @@ export type PaymentView = {
   channels: ReminderChannel[];
   status: "PENDING" | "CLAIMED" | "PAID";
   claimedAt: string | null;
+  /** Saved e-invoice details, or null when the parent did not request one. */
+  invoice: InvoiceInfo | null;
   qrUrl: string | null;
   bank: { name: string; accountNo: string; accountName: string } | null;
 };

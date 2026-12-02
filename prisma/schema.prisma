@@ -12,6 +12,8 @@ datasource db {
 
 enum Role {
   LEARNER
+  /// Học viên được mở sẵn gói 500k: lần đầu chỉ điền hồ sơ để tạo lộ trình, không thanh toán.
+  VIP
   /// Chuyên viên: tư vấn, kích hoạt, theo dõi học viên được giao
   CONSULTANT
   /// Học thuật: ngân hàng bài, audio shadowing
@@ -348,10 +350,16 @@ model Payment {
   reviewedBy   User?          @relation("PaymentReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
   createdAt    DateTime       @default(now())
   transfers    BankTransfer[]
+  /// Parent asked for an e-invoice; `invoice` holds the validated details (see src/domain/invoice.ts).
+  invoiceRequested Boolean    @default(false)
+  invoice      Json?
+  /// When the invoice details were delivered to the office manager (null = not yet / failed).
+  invoiceSentAt DateTime?
 
   @@index([userId, status])
   @@index([userId, planId, status])
   @@index([status, claimedAt])
+  @@index([invoiceRequested, createdAt])
 }
 
 /// Incoming transfer reported by the bank webhook (SePay); `id` makes each report idempotent.
@@ -368,6 +376,20 @@ model BankTransfer {
   createdAt DateTime @default(now())
 
   @@index([paymentId])
+}
+
+/// Cache of company suggestions fetched from doanhnghiep.vn by tax code, so repeat
+/// lookups do not spend the provider's monthly free quota. Suggestions only —
+/// the learner can edit them, and the server re-validates on save.
+model TaxLookupCache {
+  /// 10 digits, or 13 digits including the branch suffix.
+  taxCode   String   @id
+  name      String
+  address   String
+  status    String?
+  fetchedAt DateTime @default(now())
+
+  @@index([fetchedAt])
 }
 
 enum ShadowingStatus {

@@ -22,6 +22,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-neon", "@neondatabase/serverless"],
+  async redirects() {
+    // The bank-transfer approval queue now lives in the admin "Hóa đơn thanh toán" tab.
+    return [{ source: "/admin/payments", destination: "/admin?tab=invoices", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

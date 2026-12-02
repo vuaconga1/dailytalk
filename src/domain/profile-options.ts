@@ -126,6 +126,14 @@ export const AUDIENCES: Option[] = [
   { id: "travel", label: "Người nước ngoài khi đi công tác / du lịch" },
 ];
 
+/** Extra audiences shown when the learner picks the education industry (e.g. a teacher). */
+export const EDUCATION_AUDIENCES: Option[] = [
+  { id: "students", label: "Học viên / Học sinh của tôi" },
+  { id: "foreign_students", label: "Học viên quốc tế / du học sinh" },
+  { id: "parents", label: "Phụ huynh học sinh" },
+  { id: "education_partners", label: "Đối tác đào tạo quốc tế" },
+];
+
 export const GOALS: Option[] = [
   { id: "meetings", label: "Họp và trao đổi công việc" },
   { id: "phone", label: "Gọi điện / video call" },
@@ -136,6 +144,32 @@ export const GOALS: Option[] = [
   { id: "interview", label: "Phỏng vấn xin việc" },
   { id: "messaging", label: "Trao đổi qua tin nhắn / email" },
 ];
+
+/** Extra speaking goals shown when the learner picks the education industry. */
+export const EDUCATION_GOALS: Option[] = [
+  { id: "teach_class", label: "Giảng dạy và hướng dẫn lớp học" },
+  { id: "explain_lessons", label: "Giải thích bài học / khái niệm khó" },
+  { id: "assess_students", label: "Đánh giá và nhận xét bài cho học viên" },
+  { id: "support_students", label: "Hỗ trợ và động viên học viên" },
+  { id: "academic_exchange", label: "Trao đổi chuyên môn / hội thảo quốc tế" },
+];
+
+/** Every audience / goal id the server may store (labels for saved profiles). */
+export const ALL_AUDIENCES: Option[] = [...AUDIENCES, ...EDUCATION_AUDIENCES];
+export const ALL_GOALS: Option[] = [...GOALS, ...EDUCATION_GOALS];
+
+export function isEducationIndustry(industry: string): boolean {
+  return industry === "education";
+}
+
+/** Audiences for the form and server validation. Education adds its own choices, other jobs keep the generic set. */
+export function audienceOptionsFor(industry: string): Option[] {
+  return isEducationIndustry(industry) ? ALL_AUDIENCES : AUDIENCES;
+}
+
+export function goalOptionsFor(industry: string): Option[] {
+  return isEducationIndustry(industry) ? ALL_GOALS : GOALS;
+}
 
 export const LEVELS = [
   { id: "starter", label: "Mới bắt đầu", description: "Biết một số từ, chưa tự nói được câu hoàn chỉnh." },

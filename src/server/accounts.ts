@@ -1,5 +1,5 @@
 import "server-only";
-import { ADMIN_MIN_PASSWORD, DEFAULT_PACKAGE_DAYS, MAX_PACKAGE_DAYS } from "@/domain/access";
+import { ADMIN_MIN_PASSWORD, DEFAULT_PACKAGE_DAYS, LEARNER_ROLES, MAX_PACKAGE_DAYS } from "@/domain/access";
 import { packageNameOf, planOf, resolveReminderChannels, type ReminderChannel } from "@/domain/payment";
 import { hashPassword, type SessionUser } from "@/server/auth";
 import { Problem } from "@/lib/errors";
@@ -76,10 +76,13 @@ export async function createLearner(body: Record<string, unknown>, staff: Sessio
   const { email, password } = readCredentials(body, ADMIN_MIN_PASSWORD);
   const phone = text(body.phone, 30);
   const consultantId = await consultantFrom(body);
-  const activate = body.activate === true || body.activate === "on";
+  const vip = body.vip === true || body.vip === "on";
+  // VIP is activated on the 500k plan even when the form did not pick a package.
+  const source = vip ? { ...body, planId: "full" } : body;
+  const activate = source.activate === true || source.activate === "on" || vip;
   const now = new Date();
-  const term = activate ? readTerm(body, now) : null;
-  const activated = term ? packageAndChannels(body, term.packageName) : null;
+  const term = activate ? readTerm(source, now) : null;
+  const activated = term ? packageAndChannels(source, term.packageName) : null;
 
   const passwordHash = await hashPassword(password);
   const learner = await prisma.user
@@ -90,6 +93,7 @@ export async function createLearner(body: Record<string, unknown>, staff: Sessio
         passwordHash,
         phone,
         consultantId,
+        role: vip ? "VIP" : "LEARNER",
         ...(term &&
           activated && {
             status: "ACTIVE" as const,
@@ -109,8 +113,8 @@ export async function createLearner(body: Record<string, unknown>, staff: Sessio
       learnerId: learner.id,
       authorId: staff.id,
       body: term && activated
-        ? `Admin tạo tài khoản và kích hoạt ${activated.packageName} (${term.summary}).`
-        : "Admin tạo tài khoản.",
+        ? `Admin tạo tài khoản${vip ? " V.I.P" : ""} và kích hoạt ${activated.packageName} (${term.summary}).`
+        : `Admin tạo tài khoản${vip ? " V.I.P" : ""}.`,
     },
   });
   logActivityLater({
@@ -138,7 +142,7 @@ export async function createLearner(body: Record<string, unknown>, staff: Sessio
  */
 export async function deleteLearner(id: string): Promise<{ id: string; name: string; email: string }> {
   const learner = await prisma.user.findFirst({
-    where: { id, role: "LEARNER", isDemo: false },
+    where: { id, role: { in: [...LEARNER_ROLES] }, isDemo: false },
     select: { id: true, name: true, email: true },
   });
   if (!learner) throw new Problem("Không tìm thấy học viên.", 404);

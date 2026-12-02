@@ -2,6 +2,8 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public status: number,
+    /** Parsed JSON error body (e.g. per-field validation errors), when the server sent one. */
+    public data?: Record<string, unknown>,
   ) {
     super(message);
   }
@@ -22,13 +24,15 @@ export async function api<T = unknown>(path: string, body?: unknown, init: Reque
   const res = await fetch(path, options);
   if (!res.ok) {
     let message = "Yêu cầu thất bại.";
+    let data: Record<string, unknown> | undefined;
     try {
-      message = ((await res.json()) as { error?: string }).error ?? message;
+      data = (await res.json()) as Record<string, unknown>;
+      if (typeof data.error === "string") message = data.error;
     } catch {
       message = "Không kết nối được máy chủ.";
     }
     if (res.status === 401) window.location.assign("/login");
-    throw new ApiError(message, res.status);
+    throw new ApiError(message, res.status, data);
   }
   const type = res.headers.get("content-type") ?? "";
   return (type.includes("application/json") ? res.json() : res.blob()) as Promise<T>;

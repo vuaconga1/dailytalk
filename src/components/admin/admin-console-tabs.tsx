@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type AdminConsoleTab = "overview" | "learners" | "staff" | "activity";
+export type AdminConsoleTab = "overview" | "learners" | "staff" | "activity" | "invoices";
 
 export type AdminConsoleTabItem = {
   id: AdminConsoleTab;

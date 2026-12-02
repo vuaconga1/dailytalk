@@ -93,6 +93,7 @@ export function BulkAccounts() {
   const table = useRef<HTMLTableElement>(null);
   const [rows, setRows] = useState<Row[]>(() => Array.from({ length: START_ROWS }, () => blankRow()));
   const [activate, setActivate] = useState(true);
+  const [vip, setVip] = useState(false);
   const [planId, setPlanId] = useState("");
   const [bulkTerm, setBulkTerm] = useState(String(DEFAULT_PACKAGE_DAYS));
   const [busy, setBusy] = useState(false);
@@ -181,8 +182,8 @@ export function BulkAccounts() {
         endDate: r.endDate,
       }));
       const result = await api<BulkResult>("/api/admin/learners", {
-        activate,
-        ...(planId ? { planId } : {}),
+        activate: activate || vip,
+        ...(vip ? { vip: true, planId: "full" } : planId ? { planId } : {}),
         rows: payload,
       });
       const byKey = new Map(pending.map((r, i) => [r.key, result.results[i]]));
@@ -216,15 +217,30 @@ export function BulkAccounts() {
 
       <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
         <label className="mr-2 flex items-center gap-2">
-          <input type="checkbox" checked={activate} onChange={(e) => setActivate(e.target.checked)} />
+          <input type="checkbox" checked={activate || vip} onChange={(e) => setActivate(e.target.checked)} disabled={vip} />
           Kích hoạt ngay
         </label>
+        <label className="mr-2 flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={vip}
+            onChange={(e) => {
+              const on = e.target.checked;
+              setVip(on);
+              if (on) {
+                setActivate(true);
+                setPlanId("full");
+              }
+            }}
+          />
+          V.I.P — không thanh toán, gói 500k
+        </label>
         <select
-          value={planId}
+          value={vip ? "full" : planId}
           onChange={(e) => setPlanId(e.target.value)}
           className="rounded-lg border border-[#cfdae1] bg-white px-2 py-1.5"
           aria-label="Gói nhắc học"
-          disabled={!activate}
+          disabled={!activate || vip}
         >
           <option value="">Tuỳ chỉnh (chỉ email)</option>
           <option value="email">Gói 99k — email</option>

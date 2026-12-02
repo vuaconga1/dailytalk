@@ -29,10 +29,22 @@ export const PAYMENT_ENABLED = process.env.PAYMENT_ENABLED?.trim() === "true";
 
 export const ROLE_LABELS: Record<Role, string> = {
   LEARNER: "Học viên",
+  VIP: "V.I.P",
   CONSULTANT: "Chuyên viên",
   ACADEMIC: "Học thuật",
   ADMIN: "Admin",
 };
+
+/** Accounts that use the learner app. VIP is a learner who never goes through checkout. */
+export const LEARNER_ROLES = ["LEARNER", "VIP"] as const satisfies readonly Role[];
+
+export function isLearnerRole(role: Role): boolean {
+  return (LEARNER_ROLES as readonly Role[]).includes(role);
+}
+
+export function isVip(role: Role): boolean {
+  return role === "VIP";
+}
 
 export const STAFF_ROLES: Role[] = ["CONSULTANT", "ACADEMIC", "ADMIN"];
 
@@ -67,14 +79,14 @@ export const LAST_STUDY_DAY = 30;
 
 /** Locked until staff activates the account again (activation clears `lockAt`). */
 export function isLocked(user: Pick<SessionUser, "role" | "isDemo" | "lockAt">, now = new Date()): boolean {
-  return user.role === "LEARNER" && !user.isDemo && user.lockAt !== null && user.lockAt <= now;
+  return isLearnerRole(user.role) && !user.isDemo && user.lockAt !== null && user.lockAt <= now;
 }
 
-type Learner = Pick<SessionUser, "isDemo" | "status" | "accessEndsAt">;
+type Learner = Pick<SessionUser, "role" | "isDemo" | "status" | "accessEndsAt">;
 
-/** Registered but not paid yet: only the free trial session is open. */
-export function isTrial(user: Pick<SessionUser, "isDemo" | "status">): boolean {
-  return PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo;
+/** Registered but not paid yet: only the free trial session is open. VIP never pays. */
+export function isTrial(user: Pick<SessionUser, "isDemo" | "status" | "role">): boolean {
+  return PAYMENT_ENABLED && user.status === "LEAD" && !user.isDemo && !isVip(user.role);
 }
 
 export function hasActiveAccess(user: Learner, now = new Date()): boolean {

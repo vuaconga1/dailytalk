@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { StartLessonButton } from "@/components/lesson/start-lesson-button";
 import { CourseReportPanel } from "@/components/today/course-report";
-import { isTrial, PAYMENT_ENABLED, TRIAL_STUDY_DAYS } from "@/domain/access";
+import { isTrial, isVip, PAYMENT_ENABLED, TRIAL_STUDY_DAYS } from "@/domain/access";
 import { courseLength, isCourseFinished } from "@/domain/course-report";
 import { getCourseReport } from "@/server/learning/course-report";
 import { getTodayStatsHistory } from "@/server/learning/history";
@@ -97,7 +97,7 @@ export default async function TodayPage() {
             {attempt.locked && !trial && (
               <div className="mt-6 rounded-xl bg-white p-4 text-sm text-ink">
                 Tài khoản đang tạm dừng hoặc đã hết hạn. Vui lòng liên hệ chuyên viên WeWIN
-                {PAYMENT_ENABLED && (
+                {PAYMENT_ENABLED && !isVip(user.role) && (
                   <>
                     {" "}hoặc{" "}
                     <Link href="/payment" className="font-bold text-navy underline">

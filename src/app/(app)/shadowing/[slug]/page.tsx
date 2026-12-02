@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { ShadowingPractice } from "@/components/shadowing/shadowing-practice";
-import { canUsePracticeRooms } from "@/domain/access";
+import { canUsePracticeRooms, isVip, PAYMENT_ENABLED } from "@/domain/access";
 import { normalizeShadowingLanguage, type ShadowingLanguage } from "@/domain/shadowing/types";
 import { requireUser } from "@/server/http/page-guards";
 import { getPublishedExercise, listCatalog, toPublicExercise } from "@/server/shadowing/store";
@@ -17,7 +17,7 @@ export default async function ShadowingExercisePage({
   searchParams: Promise<{ lang?: string }>;
 }) {
   const user = await requireUser();
-  if (!canUsePracticeRooms(user)) return <ShadowingLocked />;
+  if (!canUsePracticeRooms(user)) return <ShadowingLocked offerPayment={PAYMENT_ENABLED && !isVip(user.role)} />;
   const { slug } = await params;
   const sp = await searchParams;
   const row = await getPublishedExercise(decodeURIComponent(slug));
