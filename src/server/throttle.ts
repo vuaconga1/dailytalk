@@ -14,3 +14,16 @@ export function throttleAuth(ip: string) {
   hits.set(ip, recent);
   if (hits.size > 10_000) hits.clear();
 }
+
+const buckets = new Map<string, number[]>();
+
+/** Best-effort per-instance limit for public (unauthenticated) endpoints, keyed by bucket + IP. */
+export function throttleBucket(bucket: string, ip: string, max: number) {
+  const key = `${bucket}:${ip}`;
+  const now = Date.now();
+  const recent = (buckets.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= max) throw new Problem("Bạn thao tác quá nhanh. Thử lại sau một phút.", 429);
+  recent.push(now);
+  buckets.set(key, recent);
+  if (buckets.size > 10_000) buckets.clear();
+}

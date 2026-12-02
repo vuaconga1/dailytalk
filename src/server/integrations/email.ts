@@ -21,6 +21,8 @@ export type SendEmailInput = {
   subject: string;
   text: string;
   html?: string;
+  /** Optional Reply-To so staff can answer the sender directly. */
+  replyTo?: string;
 };
 
 export type SendEmailResult =
@@ -70,6 +72,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       body: JSON.stringify({
         from,
         to: [input.to],
+        ...(input.replyTo ? { reply_to: input.replyTo } : {}),
         subject: input.subject.slice(0, 200),
         text: input.text.slice(0, 20_000),
         html: (input.html ?? reminderEmailHtml(input.text)).slice(0, 100_000),
