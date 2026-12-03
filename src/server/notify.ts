@@ -19,7 +19,9 @@ export type NotifyOptions = {
  * Queues one message per (user, kind, localDate) and delivers it right away.
  * Re-running a job never sends the same reminder twice.
  * Delivers to each channel unlocked on the learner's paid plan (email and/or Zalo).
- * Empty reminderChannels = legacy accounts keep Zalo-only behavior.
+ * Trial (LEAD) learners also receive email reminders before paying, even though
+ * reminderChannels is still empty. Empty reminderChannels on ACTIVE accounts =
+ * legacy accounts keep Zalo-only behavior.
  */
 export async function notify(
   userId: string,
@@ -97,13 +99,15 @@ async function deliver(
 ): Promise<NotifyOutcome> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { email: true, reminderEmail: true, reminderChannels: true, isDemo: true },
+    select: { email: true, reminderEmail: true, reminderChannels: true, isDemo: true, status: true },
   });
 
   const channels = user?.reminderChannels ?? [];
-  // Empty = legacy / admin-activated accounts keep prior Zalo-only behavior.
+  // Empty channels = legacy (ACTIVE) accounts keep prior Zalo-only behavior.
+  // Trial (LEAD) learners still receive email while unpaid; channels stay empty until payment.
+  const isTrial = user?.status === "LEAD";
   const wantZalo = channels.length === 0 || channels.includes("zalo");
-  const wantEmail = channels.includes("email");
+  const wantEmail = channels.includes("email") || isTrial;
 
   if (!wantZalo && !wantEmail) {
     await finish(userId, kind, localDate, { status: "SKIPPED", reason: "Gói chưa mở kênh nhắc", channel: "none" });

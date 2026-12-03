@@ -37,7 +37,7 @@ Shared: LessonContent (lesson bank) · AudioClip (TTS cache) · ZaloToken · Tax
 ### User
 Learners and staff share this table (`role` distinguishes).
 - Identity: `email` (unique), `name`, `passwordHash`, `phone?`, `reminderEmail?` (override of reminder address), `isDemo`.
-- Access: `role`, `status`, `packageName?`, `reminderChannels String[]` (`email`/`zalo`; empty = legacy Zalo-only),
+- Access: `role`, `status`, `packageName?`, `reminderChannels String[]` (`email`/`zalo`; empty = legacy Zalo-only for `ACTIVE`, while trial `LEAD` still receives email reminders),
   `activatedAt?`, `accessEndsAt?` (null = unlimited), `lockAt?` (day-30 completion + 24 h).
 - Learning: `profile Json?` (`LearnerProfile`), `plan Json?` (`StudyPlan`, titles only), `planSource?`.
 - Session: `sessionId?`, `sessionIp?`, `sessionSeenAt?` (single active session). `studyPingAt` deprecated.

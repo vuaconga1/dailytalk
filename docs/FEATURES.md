@@ -66,7 +66,7 @@ with a compact promo strip below that.
 | --- | --- | --- |
 | Study time (HH:MM), reminders on/off, phone, reminder email override | `/settings`, `/api/settings` | `components/settings/settings-form.tsx` |
 | QStash per-learner reminder at `study_time − 10 min`; prepares lesson, sends email and/or Zalo, enqueues next day | `/api/qstash/study-reminder` | `server/jobs.ts`, `server/integrations/qstash.ts`, `server/notify.ts` |
-| Email reminders (plans with `email` channel) via Resend; dry-run when unconfigured | | `server/integrations/email.ts` |
+| Email reminders (plans with `email` channel, plus trial `LEAD` learners before payment) via Resend; dry-run when unconfigured | | `server/integrations/email.ts`, `server/notify.ts` |
 | Zalo OA linking by `WWxxxxxx` code (plans with `zalo` channel), 48 h CS window, webhook | `/api/zalo/link`, `/api/zalo/webhook` | `components/settings/zalo-link-card.tsx`, `server/integrations/zalo.ts` |
 
 ### A6. Payment (only when `PAYMENT_ENABLED=true`)
