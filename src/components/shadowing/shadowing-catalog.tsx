@@ -79,7 +79,7 @@ function Header({ count }: { count: number }) {
   );
 }
 
-/** Exercise list: sticky sidebar on wide screens, a collapsible list above the player otherwise. */
+/** Exercise list: sticky sidebar once the studio is wide enough, otherwise a collapsible list above the player. */
 export function ShadowingCatalog({
   items,
   current,
@@ -93,9 +93,9 @@ export function ShadowingCatalog({
 }) {
   const index = items.findIndex((i) => i.slug === current);
   return (
-    <>
-      <aside className="hidden xl:block">
-        <div className="sticky top-20 rounded-2xl border-2 border-black bg-white p-3 shadow-(--ww-frame-shadow)">
+    <div className="min-w-0">
+      <aside className="sticky top-20 hidden @min-[1088px]:block">
+        <div className="rounded-2xl border-2 border-black bg-white p-3 shadow-(--ww-frame-shadow)">
           <div className="mb-3 border-b-2 border-black px-1 pb-3">
             <Header count={items.length} />
             <LanguageTabs language={language} firstSlugs={firstSlugs} />
@@ -105,7 +105,7 @@ export function ShadowingCatalog({
           </div>
         </div>
       </aside>
-      <div className="rounded-2xl border-2 border-black bg-white p-3 shadow-(--ww-frame-shadow) xl:hidden">
+      <div className="rounded-2xl border-2 border-black bg-white p-3 shadow-(--ww-frame-shadow) @min-[1088px]:hidden">
         <div className="mb-3 border-b-2 border-black pb-3">
           <Header count={items.length} />
           <LanguageTabs language={language} firstSlugs={firstSlugs} />
@@ -122,6 +122,6 @@ export function ShadowingCatalog({
           </div>
         </details>
       </div>
-    </>
+    </div>
   );
 }

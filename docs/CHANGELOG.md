@@ -7,6 +7,9 @@ Entries up to 2026-12-02 were reconstructed from git history when this documenta
 
 ## 2026-12
 
+- 2026-12-03 — ads: side promo rails on every learner page stretch to one content frame, matching `/today`. Shadowing aligns that frame to the practice row.
+- 2026-12-03 — shadowing/ads: the 500k plan hides side promos even when staff renamed the package (Zalo channel, 500k label, or the full plan). Shadowing gives the studio the center width; side posters on that page stay narrow and start at `2xl`.
+- 2026-12-03 — shadowing: seeded 17 additional Chinese (zh) shadowing exercises from playlist `PL9LGi3bITWAZq57-7-vDO_1CTNqJjZ5M6` (indices 14 and 16–31, bringing `zh` shadowing to 30 published exercises).
 - 2026-12-03 — vocabulary: preload pronunciation clips that already exist for the open position and reuse one `Audio` element per word, so the speaker button does not download again on each click. Opening the page does not generate missing TTS.
 - 2026-12-03 — docs: added `AGENTS.md` and `docs/` (ARCHITECTURE, FEATURES, DATA_MODEL, API, CHANGELOG) as the AI-readable project map, plus the doc-sync rule.
 - 2026-12-02 — public registration: public "Đăng ký gói học DailyTalk" form (`/dang-ky-goi-dailytalk`) emails backoffice and staff mailbox (`REGISTRATION_NOTIFY_EMAIL`).

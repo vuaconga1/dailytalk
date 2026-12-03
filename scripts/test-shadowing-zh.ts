@@ -125,10 +125,10 @@ await check("EN regression checks (homophones, numbers, annotations)", () => {
   assert.ok(est.length >= 2);
 });
 
-await check("DB: 13 Chinese + EN catalog items validate cleanly with cues and Pinyin/IPA", async () => {
+await check("DB: 30 Chinese + EN catalog items validate cleanly with cues and Pinyin/IPA", async () => {
   const [en, zh] = await Promise.all([listCatalog("en"), listCatalog("zh")]);
   assert.ok(en.length >= 1, "Expected published EN catalog items");
-  assert.equal(zh.length, 13, "Expected exactly 13 published ZH catalog items");
+  assert.equal(zh.length, 30, "Expected exactly 30 published ZH catalog items");
   assert.ok(en.every((i) => i.language === "en"));
   assert.ok(zh.every((i) => i.language === "zh"));
 
@@ -136,6 +136,10 @@ await check("DB: 13 Chinese + EN catalog items validate cleanly with cues and Pi
     "sQ_fCWeQ83s", "mrysNO4O8yE", "0Ocex8SeUME", "PSr4gJdCZzE", "TABECQY_nG0",
     "pqNnH9YvQ5s", "9acGburb3bY", "8FHEyv-xFQk", "bhmXafjbmHs", "MrSACk1QbsQ",
     "0eOpuco1z6E", "kaEHfaqOITc", "d5w-EGkJQAM",
+    "TdbQNH34u3c", "YgMbcpshil8", "YZAr3Kt_qgI", "3Cw3DdBXqSM", "44Qs40RWw2U",
+    "sUp8U7Vfggo", "5F_GjMFkM5Q", "N5pLsLup0mM", "JexJ3_Yazyg", "8xk2ciiyjPs",
+    "rNB0A2SytkI", "sby6j7INhzY", "k539gYe8PNQ", "d88m-ouauJY", "a5v9pjuX15w",
+    "Qgiw8X-w6ck", "5dy6g9mXdl8",
   ];
   assert.deepEqual(zh.map((i) => i.youtubeId), expectedIds);
 

@@ -1,5 +1,5 @@
 /**
- * Seeds the 13 Chinese shadowing exercises from YouTube playlist PL9LGi3bITWAZq57-7-vDO_1CTNqJjZ5M6.
+ * Seeds the 30 Chinese shadowing exercises from YouTube playlist PL9LGi3bITWAZq57-7-vDO_1CTNqJjZ5M6.
  *
  * Requirements for fresh transcription:
  *   - Node 20+, yt-dlp on PATH (audio download without ffmpeg via `ba[ext=m4a]/ba`)
@@ -36,6 +36,23 @@ const PLAYLIST_IDS = [
   "0eOpuco1z6E",
   "kaEHfaqOITc",
   "d5w-EGkJQAM",
+  "TdbQNH34u3c",
+  "YgMbcpshil8",
+  "YZAr3Kt_qgI",
+  "3Cw3DdBXqSM",
+  "44Qs40RWw2U",
+  "sUp8U7Vfggo",
+  "5F_GjMFkM5Q",
+  "N5pLsLup0mM",
+  "JexJ3_Yazyg",
+  "8xk2ciiyjPs",
+  "rNB0A2SytkI",
+  "sby6j7INhzY",
+  "k539gYe8PNQ",
+  "d88m-ouauJY",
+  "a5v9pjuX15w",
+  "Qgiw8X-w6ck",
+  "5dy6g9mXdl8",
 ] as const;
 
 const BUNDLE_PATH = path.join(process.cwd(), "scripts", "shadowing-zh-seed-bundle.json");
@@ -130,7 +147,7 @@ async function main() {
   const offline = args.has("--offline");
   const refresh = args.has("--refresh");
 
-  console.log("=== SEEDING CHINESE SHADOWING PLAYLIST (13 VIDEOS) ===");
+  console.log(`=== SEEDING CHINESE SHADOWING PLAYLIST (${PLAYLIST_IDS.length} VIDEOS) ===`);
   const existingBundle = refresh ? new Map<string, ZhBundleItem>() : await readExistingBundle();
   const items: ZhBundleItem[] = [];
 

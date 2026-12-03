@@ -12,7 +12,11 @@ Legend: 🔒 = access-gated (see `src/domain/access.ts`). Routes are in `src/app
 
 Shell: sticky header (brand, nav, streak badge, user chip, logout), mobile secondary tab nav (< `lg`), `SessionWatch`,
 top progress bar (`NavProgress`), footer. Staff are redirected to `/admin`. Side promo rails (sister sites) for
-trial / ≤99k / custom packages only, `xl+`.
+trial / ≤99k / custom packages only. The 500k plan never shows them: VIP, a Zalo reminder channel, the
+canonical full-plan name, or a package label that states 500k (`showsSideAds`). Rails are `xl+` (two posters) and stretch to one content frame. A page marks that frame with
+`data-promo-align` (the dashboard on `/today`, the practice row on Shadowing). Other pages use one viewport
+so a long list does not pull the posters down the whole page. Shadowing rails stay narrow and wait until `2xl`,
+with a compact promo strip below that.
 
 ### A1. Account & onboarding
 | Item | Route | Key code |
@@ -52,7 +56,7 @@ trial / ≤99k / custom packages only, `xl+`.
 ### A4. Practice rooms 🔒 `canUsePracticeRooms` (trial allowed; paused/expired blocked)
 | Item | Route | Key code |
 | --- | --- | --- |
-| **Shadowing (YouTube)**: catalog tabs en/zh, per-video page; sentence mode (video auto-stops at sentence end, record, instant local grading, **auto-shadow** loop) and full-text mode ("Đọc cả bài": server regrades, stores attempt + recording 18 days, history) | `/shadowing`, `/shadowing/[slug]` | `components/shadowing/*`, `domain/shadowing/*`, `server/shadowing/*`, `/api/shadowing/*` |
+| **Shadowing (YouTube)**: catalog tabs en/zh, per-video page. The studio sizes to the center column (catalog sidebar only when that column is wide; video and transcript sit side by side sooner) so side promos do not shrink the player. Sentence mode (video auto-stops at sentence end, record, instant local grading, **auto-shadow** loop) and full-text mode ("Đọc cả bài": server regrades, stores attempt + recording 18 days, history) | `/shadowing`, `/shadowing/[slug]` | `components/shadowing/*`, `domain/shadowing/*`, `server/shadowing/*`, `/api/shadowing/*` |
 | Scoring: WER on word alignment (homophones, numbers→words, UK/US, -s/-ed tolerance); score = content match, **not** pronunciation; en uses Web Speech `en-US`, zh uses pinyin | | `domain/shadowing/scoring.ts`, `server/shadowing/pinyin.ts` |
 | IPA per sentence from CMUdict (en); optional translations | | `server/shadowing/ipa.ts`, `ShadowingExercise.annotations` |
 | **DailyTalk library** (WeWIN PDF): 8 modules (school, healthcare, sales, business/CEO, logistics, legal, spa, dental), each lesson = 2+ speakers dialogue, 3 patterns, vocabulary; karaoke playback, IPA/Vietnamese toggles (persisted in localStorage), fixed male/female TTS voices, audio prefetch via `Audio` (avoids CORS) | `/dailytalk`, `/dailytalk/[lessonId]` | `components/dailytalk/*`, `data/wewin-dailytalk/*`, `/api/audio/wewin` |

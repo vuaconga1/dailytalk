@@ -135,7 +135,7 @@ export function TranscriptPanel(p: Props) {
         {p.estimated && <p className="mt-2 text-[11px] text-muted italic">Thời điểm từng câu được ước lượng theo độ dài, có thể lệch vài giây.</p>}
       </div>
 
-      <ol ref={listRef} className="relative grid max-h-[calc(100vh-320px)] min-h-[240px] content-start gap-2 overflow-y-auto p-3">
+      <ol ref={listRef} className="relative grid max-h-[calc(100vh-13rem)] min-h-[280px] content-start gap-2.5 overflow-y-auto p-3 sm:p-4">
         {p.lines.map((line, i) => {
           const active = i === p.index;
           const score = p.scores[i];
@@ -194,7 +194,7 @@ export function TranscriptPanel(p: Props) {
         })}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-black bg-white/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(9,23,52,0.25)] backdrop-blur lg:static lg:rounded-b-2xl lg:bg-white lg:pb-2 lg:shadow-none">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-black bg-white/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(9,23,52,0.25)] backdrop-blur @min-[760px]:static @min-[760px]:inset-auto @min-[760px]:rounded-b-2xl @min-[760px]:bg-white @min-[760px]:pb-2 @min-[760px]:shadow-none">
         <div className="mx-auto flex max-w-[640px] items-center justify-between gap-2">
           <button type="button" onClick={p.onReplay} disabled={p.recording} className="btn btn-secondary min-h-11 !px-3 !py-2 text-xs">
             ↻ Nghe lại

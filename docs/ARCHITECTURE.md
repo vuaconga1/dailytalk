@@ -30,7 +30,7 @@ Rules of thumb:
 
 | Path | Contents |
 | --- | --- |
-| `src/app/(app)/` | Learner shell (`layout.tsx`): header, nav, streak badge, side promo rails for ≤99k/trial. Staff are redirected to `/admin`. |
+| `src/app/(app)/` | Learner shell (`layout.tsx`): header, nav, streak badge, side promo rails for ≤99k/trial (hidden on the 500k plan). Staff are redirected to `/admin`. |
 | `src/app/admin/` | Staff console shell (`layout.tsx`) + pages. Menu filtered by `can(role, permission)`. |
 | `src/app/api/` | All route handlers — see [API.md](API.md). |
 | `src/app/login`, `src/app/dang-ky-goi-dailytalk` | Public pages (login/register, public plan-registration form). |
@@ -99,7 +99,7 @@ Account status: `LEAD` (registered, trial) → `ACTIVE` → `EXPIRED`; `PAUSED` 
 - After day 30 completes, `lockAt = completion + 24 h` (`FINISH_GRACE_MS`); after that the account is locked
   until staff reactivate (activation clears `lockAt`).
 - `canUsePracticeRooms` gates Shadowing and DailyTalk (trial allowed; paused/expired blocked).
-- Side promo rails (sister sites in `src/domain/promo-sites.ts`) show for trial, ≤99k and unknown packages — not VIP/demo/500k.
+- Side promo rails (sister sites in `src/domain/promo-sites.ts`) show for trial, ≤99k and unknown packages — not demo or the 500k plan. `showsSideAds` / `isFullPlanAccount` treat VIP, a `zalo` reminder channel, the full-plan package name, and a 500k price in the label as ad-free. Rails stretch to one content frame (`data-promo-align` on `/today` and the Shadowing practice row; other pages use one viewport). Shadowing rails are narrow and start at `2xl`.
 
 ## 6. Learning engine
 

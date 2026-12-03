@@ -81,6 +81,40 @@ export function planByPackageName(packageName: string | null | undefined): Payme
 export const SIDE_ADS_MAX_AMOUNT = 99_000;
 
 /**
+ * Price written in a custom package label: `500k`, `500.000`, `500,000`, `500000`.
+ * Returns null when the label has no price. Amounts above the 99k ad tier are ad-free.
+ */
+function amountInPackageLabel(name: string): number | null {
+  const thousands = name.match(/(?:^|[^\d])(\d{1,4})\s*k\b/i);
+  if (thousands) return Number(thousands[1]) * 1000;
+  const grouped = name.match(/(?:^|[^\d])(\d{1,3}(?:[.,]\d{3})+)(?!\d)/);
+  if (grouped) return Number(grouped[1].replace(/[.,]/g, ""));
+  const plain = name.match(/(?:^|[^\d])(\d{5,7})(?!\d)/);
+  if (plain) return Number(plain[1]);
+  return null;
+}
+
+/**
+ * The 500k plan: VIP, the Zalo reminder channel (only the full plan unlocks it),
+ * the canonical package name, or a label priced above the 99k ad tier.
+ */
+export function isFullPlanAccount(user: {
+  role?: string;
+  packageName?: string | null;
+  reminderChannels?: readonly string[];
+}): boolean {
+  if (user.role === "VIP") return true;
+  if (user.reminderChannels?.includes("zalo")) return true;
+  const plan = planByPackageName(user.packageName);
+  if (plan && plan.amount > SIDE_ADS_MAX_AMOUNT) return true;
+  const name = user.packageName?.trim();
+  if (!name) return false;
+  if (name.toLowerCase().includes("zalo")) return true;
+  const amount = amountInPackageLabel(name);
+  return amount != null && amount > SIDE_ADS_MAX_AMOUNT;
+}
+
+/**
  * Side promo posters for freemium / ≤99k packages.
  * Trial (LEAD) and unknown/custom packages show ads; the 500k full plan does not.
  */
@@ -89,13 +123,12 @@ export function showsSideAds(user: {
   status: string;
   role?: string;
   packageName?: string | null;
+  reminderChannels?: readonly string[];
 }): boolean {
-  if (user.isDemo || user.role === "VIP") return false;
+  if (user.isDemo || isFullPlanAccount(user)) return false;
   if (user.status === "LEAD") return true;
   const plan = planByPackageName(user.packageName);
   if (plan) return plan.amount <= SIDE_ADS_MAX_AMOUNT;
-  // Admin/custom packages without a known plan: treat as ad-supported unless named like the full plan.
-  if (user.packageName?.toLowerCase().includes("zalo")) return false;
   return true;
 }
 

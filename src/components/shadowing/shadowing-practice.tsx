@@ -72,7 +72,7 @@ export function ShadowingPractice({
   const [results, setResults] = useState<Record<number, SentenceResult>>({});
   const [scores, setScores] = useState<Record<number, number> | null>(null);
   const [showIpa, setShowIpa] = useState(true);
-  const [fontSize, setFontSize] = useState<FontSize>("base");
+  const [fontSize, setFontSize] = useState<FontSize>("lg");
   const [supported, setSupported] = useState<boolean | null>(null);
   const [take, setTake] = useState<Take | null>(null);
   const [fullResult, setFullResult] = useState<ShadowingAttemptResult | null>(null);
@@ -414,10 +414,14 @@ export function ShadowingPractice({
   const seekWord = busy ? undefined : (s: number) => (player.seek(s), player.play());
 
   return (
-    <div className="grid gap-5 pb-32 xl:grid-cols-[minmax(0,14.5rem)_minmax(0,1fr)] lg:pb-0">
+    <div data-shadowing-studio className="@container">
+      <div
+        data-promo-align
+        className="grid min-w-0 gap-4 pb-32 @min-[760px]:pb-0 @min-[1088px]:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] @min-[1088px]:gap-5"
+      >
       <ShadowingCatalog items={catalog} current={exercise.slug} language={exercise.language} firstSlugs={firstSlugs} />
 
-      <div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,22rem)]">
+      <div className="grid min-w-0 items-start gap-4 @min-[760px]:grid-cols-[minmax(0,1.5fr)_minmax(18rem,24rem)]">
         <div className="flex min-w-0 flex-col gap-5">
           <VideoPanel player={player} title={exercise.title} level={exercise.level} duration={duration} cue={cue ?? null} locked={recordingNow} />
 
@@ -569,8 +573,7 @@ export function ShadowingPractice({
           </section>
         </div>
 
-        <div className="min-w-0">
-          <div className="xl:sticky xl:top-20">
+        <div className="min-w-0 @min-[760px]:sticky @min-[760px]:top-20 @min-[760px]:self-start">
             <TranscriptPanel
               language={exercise.language}
               lines={lines}
@@ -597,12 +600,12 @@ export function ShadowingPractice({
               onToggleRecord={toggleRecord}
               onPracticeWeak={practiceWeak}
             />
-          </div>
         </div>
 
-        <div className="min-w-0 lg:col-span-2 [grid-column:1/-1]">
-          <ShadowingHistory slug={exercise.slug} refreshKey={historyKey} onPlaySample={playSample} />
-        </div>
+      </div>
+      </div>
+      <div className="mt-4 min-w-0">
+        <ShadowingHistory slug={exercise.slug} refreshKey={historyKey} onPlaySample={playSample} />
       </div>
     </div>
   );

@@ -63,9 +63,7 @@ export function VideoPanel({ player, title, level, duration, cue, locked }: Prop
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-bold tracking-[1.5px] text-gold uppercase">Video mẫu</div>
-          <h1 className="line-clamp-2 text-lg font-extrabold text-navy" title={title}>
-            {title}
-          </h1>
+          <h1 className="break-words text-xl font-extrabold text-navy sm:text-2xl">{title}</h1>
         </div>
         {level && <span className="badge badge-gold shrink-0 !py-1 text-[11px]">Trình độ {level}</span>}
       </div>
@@ -123,7 +121,7 @@ export function VideoPanel({ player, title, level, duration, cue, locked }: Prop
           </button>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <div className="inline-flex rounded-xl border-[1.5px] border-black bg-navy-soft/50 p-1" role="group" aria-label="Tốc độ phát">
             {RATES.map((r) => (
               <button
