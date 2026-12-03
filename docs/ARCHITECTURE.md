@@ -33,7 +33,7 @@ Rules of thumb:
 | `src/app/(app)/` | Learner shell (`layout.tsx`): header, nav, streak badge, side promo rails for ≤99k/trial (hidden on the 500k plan). Staff are redirected to `/admin`. |
 | `src/app/admin/` | Staff console shell (`layout.tsx`) + pages. Menu filtered by `can(role, permission)`. |
 | `src/app/api/` | All route handlers — see [API.md](API.md). |
-| `src/app/login`, `src/app/dang-ky-goi-dailytalk` | Public pages (login/register, public plan-registration form). |
+| `src/app/login`, `src/app/xuat-hoa-don` | Public pages (login/register, public e-invoice request form; old `/dang-ky-goi-dailytalk` redirects in `next.config.ts`). |
 | `src/components/` | `lesson`, `shadowing`, `dailytalk`, `vocabulary`, `history`, `today`, `plan`, `onboarding`, `payment`, `register`, `settings`, `admin`, `auth`, `layout` |
 | `src/domain/` | `types.ts`, `access.ts`, `payment.ts`, `invoice.ts`, `registration.ts`, `profile*.ts`, `classify.ts`, `curriculum/`, `shadowing/`, `frames.ts`, `week.ts`, `stats.ts`, `course-report.ts`, `vocabulary-catalog.ts`, `promo-sites.ts`, `pace.ts`, `karaoke.ts`, `lesson-lean.ts` |
 | `src/server/` | `auth.ts`, `db.ts`, `throttle.ts`, `accounts.ts`, `admin.ts`, `activity.ts`, `payments.ts`, `invoice.ts`, `registration.ts`, `tax-lookup.ts`, `jobs.ts`, `notify.ts`, `ai/`, `learning/`, `shadowing/`, `integrations/`, `http/` |
@@ -139,7 +139,7 @@ Account status: `LEAD` (registered, trial) → `ACTIVE` → `EXPIRED`; `PAUSED` 
 | Payments | VietQR image + SePay webhook (`Authorization: Apikey`), or learner "đã chuyển khoản" claim → staff approval. `Payment.code` (`WWP` + 8 chars) is matched in transfer content. | `payments.ts`, `domain/payment.ts`, `api/payment/*` |
 | E-invoice | Optional invoice details stored on `Payment.invoice`, emailed to `INVOICE_NOTIFY_EMAIL`, optionally mirrored to a Google Form. | `invoice.ts`, `domain/invoice.ts` |
 | Tax lookup | doanhnghiep.vn by tax code, cached in `TaxLookupCache`; suggestions only, server re-validates. | `tax-lookup.ts` |
-| Public registration | Public form validates (`domain/registration.ts`) and emails backoffice (`REGISTRATION_NOTIFY_EMAIL`). | `registration.ts`, `api/public/register` |
+| Public registration | Public e-invoice form validates (`domain/registration.ts`) and emails backoffice (`REGISTRATION_NOTIFY_EMAIL`). | `registration.ts`, `api/public/register` |
 | File storage | Cloudflare R2: public bucket for audio, private bucket for voice recordings (fallback: DB `Bytes`). | `integrations/r2.ts` |
 | YouTube captions | Server fetches caption tracks (innertube) for Shadowing; SRT/VTT paste fallback; for Chinese (`zh`) videos without captions, falls back to Whisper transcription of the audio. | `server/shadowing/youtube*.ts` |
 

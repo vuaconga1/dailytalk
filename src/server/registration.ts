@@ -1,5 +1,4 @@
 import "server-only";
-import { formatVnd, planOf } from "@/domain/payment";
 import { INVOICE_FIELDS, INVOICE_LABELS } from "@/domain/invoice";
 import type { RegistrationInfo } from "@/domain/registration";
 import { formatVnDateTime } from "@/lib/time";
@@ -11,9 +10,8 @@ function escapeHtml(value: string): string {
 }
 
 function rows(info: RegistrationInfo, submittedAt: Date): [string, string][] {
-  const plan = planOf(info.planId);
   return [
-    ["Gói đăng ký", plan ? `${plan.packageName} (${formatVnd(plan.amount)})` : info.planId],
+    ["Tên hóa đơn", info.invoiceName || "—"],
     ...INVOICE_FIELDS.map((f): [string, string] => [INVOICE_LABELS[f], info.billing[f] || "—"]),
     ["Gửi lúc", formatVnDateTime(submittedAt)],
   ];
@@ -31,13 +29,13 @@ export function registrationRecipients(): string[] {
   return [...new Set(list.filter((r) => /.+@.+\..+/.test(r)))];
 }
 
-/** Emails a new DailyTalk plan registration to the office + staff mailboxes. */
+/** Emails a new e-invoice request to the office + staff mailboxes. */
 export async function sendRegistrationToOffice(info: RegistrationInfo): Promise<SendEmailResult> {
   const list = rows(info, new Date());
-  const text = ["Đăng ký gói học DailyTalk mới (từ wewin.edu.vn):", "", ...list.map(([k, v]) => `${k}: ${v}`)].join("\n");
+  const text = ["Xuất hóa đơn các khóa học tại WeWIN mới (từ wewin.edu.vn):", "", ...list.map(([k, v]) => `${k}: ${v}`)].join("\n");
   const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px;background:#f4f7fb;font-family:system-ui,-apple-system,sans-serif;">
 <div style="max-width:560px;margin:0 auto;padding:28px 24px;background:#fff;border-radius:12px;">
-<p style="margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:0.06em;color:#0d9488;">WEWIN DAILYTALK · ĐĂNG KÝ GÓI HỌC</p>
+<p style="margin:0 0 16px;font-size:13px;font-weight:700;letter-spacing:0.06em;color:#0d9488;">WEWIN · XUẤT HÓA ĐƠN</p>
 <table style="width:100%;border-collapse:collapse;font-size:14px;color:#1a2b4a;">
 ${list
   .map(
@@ -46,10 +44,9 @@ ${list
   )
   .join("")}
 </table></div></body></html>`;
-  const plan = planOf(info.planId);
   return sendEmail({
     to: registrationRecipients(),
-    subject: `[WeWIN] Đăng ký gói DailyTalk · ${info.billing.fullName} · ${plan?.label ?? info.planId}`,
+    subject: `[WeWIN] Xuất hóa đơn · ${info.billing.fullName}`,
     text,
     html,
     replyTo: info.billing.email,

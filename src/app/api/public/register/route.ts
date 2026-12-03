@@ -6,7 +6,7 @@ import { throttleBucket } from "@/server/throttle";
 
 export const dynamic = "force-dynamic";
 
-/** Public DailyTalk plan registration: validates, then emails the details to backoffice. */
+/** Public e-invoice request: validates, then emails the details to backoffice. */
 export const POST = route(async (req) => {
   throttleBucket("public-register", clientIp(req), 5);
   const body = await readJson(req);

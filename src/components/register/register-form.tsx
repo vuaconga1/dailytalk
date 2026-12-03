@@ -10,12 +10,11 @@ import {
   type InvoiceField,
   type TaxLookupResult,
 } from "@/domain/invoice";
-import { PLANS, type PlanId } from "@/domain/payment";
-import { validateRegistration, type RegistrationErrors, type RegistrationField } from "@/domain/registration";
+import { INVOICE_NAME_LIMIT, validateRegistration, type RegistrationErrors, type RegistrationField } from "@/domain/registration";
 
-type Values = Record<InvoiceField, string> & { planId: PlanId | "" };
+type Values = Record<InvoiceField, string> & { invoiceName: string };
 
-const EMPTY: Values = { planId: "", fullName: "", idNumber: "", taxCode: "", company: "", address: "", phone: "", email: "" };
+const EMPTY: Values = { invoiceName: "", fullName: "", idNumber: "", taxCode: "", company: "", address: "", phone: "", email: "" };
 
 type Question = {
   name: InvoiceField;
@@ -163,10 +162,9 @@ export function RegisterForm() {
   if (done) {
     return (
       <Card>
-        <h2 className="mb-2 text-xl font-normal text-[#202124]">Đã ghi nhận đăng ký của bạn</h2>
+        <h2 className="mb-2 text-xl font-normal text-[#202124]">Đã ghi nhận thông tin xuất hóa đơn</h2>
         <p className="mb-4 text-sm leading-6 text-[#202124]">
-          Cảm ơn bạn đã đăng ký gói học DailyTalk. WeWIN sẽ liên hệ qua số điện thoại hoặc email bạn đã cung cấp để hướng
-          dẫn thanh toán và kích hoạt gói học.
+          Cảm ơn bạn. WeWIN sẽ liên hệ qua số điện thoại hoặc email bạn đã cung cấp để xuất hóa đơn và gửi đến bạn.
         </p>
         <button
           type="button"
@@ -188,37 +186,37 @@ export function RegisterForm() {
 
   return (
     <form noValidate onSubmit={submit} className="grid gap-3">
-      <Card invalid={Boolean(errors.planId)}>
-        <fieldset id="reg-planId" className="min-w-0 border-0 p-0">
-          <legend className="mb-3 text-base text-[#202124]">
-            Gói học đăng ký <span className="text-[#d93025]">*</span>
-          </legend>
-          <div className="grid gap-3">
-            {PLANS.map((p) => (
-              <label key={p.id} className="flex cursor-pointer items-start gap-3 text-sm text-[#202124]">
-                <input
-                  type="radio"
-                  name="planId"
-                  value={p.id}
-                  checked={values.planId === p.id}
-                  disabled={sending}
-                  onChange={() => change("planId", p.id)}
-                  className="mt-0.5 size-4"
-                  style={{ accentColor: ACCENT }}
-                />
-                <span>
-                  <b className="font-medium">{p.label}</b> · {p.days} ngày
-                  <small className="block text-[#5f6368]">{p.description}</small>
-                </span>
-              </label>
-            ))}
+      <Card invalid={Boolean(errors.invoiceName)}>
+        <div className="min-w-0">
+          <label htmlFor="reg-invoiceName" className="block text-base text-[#202124]">
+            Tên hóa đơn
+          </label>
+          <p className="mt-1 text-xs text-[#5f6368]">Không bắt buộc</p>
+          <div className="mt-4 min-w-0 sm:max-w-[70%]">
+            <input
+              id="reg-invoiceName"
+              name="invoiceName"
+              type="text"
+              maxLength={INVOICE_NAME_LIMIT}
+              disabled={sending}
+              value={values.invoiceName}
+              placeholder="Câu trả lời của bạn"
+              aria-invalid={errors.invoiceName ? true : undefined}
+              aria-describedby={errors.invoiceName ? "reg-invoiceName-error" : undefined}
+              onChange={(e) => change("invoiceName", e.target.value)}
+              className={`${inputBase} ${
+                errors.invoiceName
+                  ? "border-[#d93025]"
+                  : "border-[#dadce0] focus:border-b-2 focus:border-[#673ab7]"
+              }`}
+            />
           </div>
-          {errors.planId && (
-            <p role="alert" className="mt-3 text-xs text-[#d93025]">
-              {errors.planId.message}
+          {errors.invoiceName && (
+            <p id="reg-invoiceName-error" role="alert" className="mt-2 flex items-center gap-1.5 text-xs text-[#d93025]">
+              <span aria-hidden="true">ⓘ</span> {errors.invoiceName.message}
             </p>
           )}
-        </fieldset>
+        </div>
       </Card>
 
       {QUESTIONS.map((q) => {

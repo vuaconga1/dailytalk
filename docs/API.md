@@ -63,7 +63,7 @@ Routes marked **(PAYMENT_ENABLED)** return 404 when `PAYMENT_ENABLED` is not `tr
 | `/api/payment/invoice` | POST | auth **(PAYMENT_ENABLED)** | Save validated e-invoice details on the order. |
 | `/api/payment/tax-lookup` | GET | auth | Company name/address suggestion by tax code (cached). |
 | `/api/payment/webhook` | POST | secret (SePay `Apikey` = `SEPAY_WEBHOOK_KEY`) **(PAYMENT_ENABLED)** | Incoming bank transfer; matches `WWP…` code, auto-activates plan. Idempotent by `BankTransfer.id`. |
-| `/api/public/register` | POST | public | Public plan-registration form (`/dang-ky-goi-dailytalk`): IP-throttled (5), honeypot field `website`, `validateRegistration`, then emails backoffice. Field errors returned as `{error, fields}` (400). |
+| `/api/public/register` | POST | public | Public e-invoice request (`/xuat-hoa-don`, old `/dang-ky-goi-dailytalk` 301-redirects): IP-throttled (5), honeypot field `website`, `validateRegistration` (optional `invoiceName` ≤200 + billing/invoice fields), then emails backoffice. Field errors returned as `{error, fields}` (400). |
 | `/api/public/tax-lookup` | GET | public | Tax-code suggestion for the public form. |
 
 ## Zalo

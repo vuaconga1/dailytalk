@@ -7,6 +7,7 @@ Entries up to 2026-12-02 were reconstructed from git history when this documenta
 
 ## 2026-12
 
+- 2026-12-03 — public e-invoice: moved `/dang-ky-goi-dailytalk` → `/xuat-hoa-don` (old URL 301-redirects), removed plan-choice field, added optional "Tên hóa đơn" (≤200); email subject/rows updated.
 - 2026-12-03 — reminders: trial (`LEAD`) learners now receive email study reminders before payment (`server/notify.ts`).
 - 2026-12-03 — ads: side promo rails on every learner page stretch to one content frame, matching `/today`. Shadowing aligns that frame to the practice row.
 - 2026-12-03 — shadowing/ads: the 500k plan hides side promos even when staff renamed the package (Zalo channel, 500k label, or the full plan). Shadowing gives the studio the center width; side posters on that page stay narrow and start at `2xl`.

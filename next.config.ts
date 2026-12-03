@@ -24,7 +24,11 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "@prisma/adapter-neon", "@neondatabase/serverless"],
   async redirects() {
     // The bank-transfer approval queue now lives in the admin "Hóa đơn thanh toán" tab.
-    return [{ source: "/admin/payments", destination: "/admin?tab=invoices", permanent: true }];
+    return [
+      { source: "/admin/payments", destination: "/admin?tab=invoices", permanent: true },
+      // Public e-invoice page moved; keep old links (wewin.edu.vn menu) working.
+      { source: "/dang-ky-goi-dailytalk", destination: "/xuat-hoa-don", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

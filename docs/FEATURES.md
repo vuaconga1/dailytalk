@@ -87,7 +87,7 @@ with a compact promo strip below that.
 | Item | Route | Key code |
 | --- | --- | --- |
 | Login / register | `/login` | `components/auth/auth-form.tsx` |
-| **Public plan registration** ("Đăng ký gói học DailyTalk", linked from wewin.edu.vn): plan choice + billing/invoice fields, inline field errors, honeypot + throttle, emails backoffice (`REGISTRATION_NOTIFY_EMAIL`) | `/dang-ky-goi-dailytalk`, `/api/public/register`, `/api/public/tax-lookup` | `components/register/register-form.tsx`, `domain/registration.ts`, `server/registration.ts` |
+| **Public e-invoice request** ("Xuất hóa đơn các khóa học tại WeWIN", linked from wewin.edu.vn): optional invoice name + billing/invoice fields (no plan choice), inline field errors, honeypot + throttle, emails backoffice (`REGISTRATION_NOTIFY_EMAIL`) | `/xuat-hoa-don`, `/api/public/register`, `/api/public/tax-lookup` | `components/register/register-form.tsx`, `domain/registration.ts`, `server/registration.ts` |
 | Zalo domain verifier file | `/zalo_verifier….html` | `src/app/zalo_verifier…/route.ts`, `public/` |
 
 ---
