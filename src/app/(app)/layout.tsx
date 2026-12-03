@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppNav, Crumb } from "@/components/layout/app-nav";
 import { isStaff, isVip } from "@/domain/access";
@@ -82,7 +83,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
 
       <SessionWatch />
-      <NavProgress />
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       <main
         className={`mx-auto w-full min-w-0 flex-1 px-4 py-6 md:px-8 md:py-8 lg:py-10 ${
           showAds ? "max-w-[1600px]" : "max-w-[1280px]"

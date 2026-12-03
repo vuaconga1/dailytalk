@@ -4,6 +4,11 @@
 
 Stack: Next.js 15 (App Router) · TypeScript · Tailwind CSS v4 · Prisma 7 + Neon Postgres · OpenAI (tuỳ chọn).
 
+> **Tài liệu cấu trúc cho AI/dev mới:** đọc [`AGENTS.md`](AGENTS.md) trước, rồi xem [`docs/`](docs/README.md)
+> (kiến trúc, danh mục tính năng, mô hình dữ liệu, API, changelog). README này là hướng dẫn vận hành (AI mode,
+> tài khoản mẫu, QStash/Zalo/R2, deploy) và có phần đã cũ so với code (thanh toán, shadowing YouTube, từ vựng,
+> giáo trình tiếng Trung, hub SSO) — khi mâu thuẫn, ưu tiên `docs/` và code.
+
 ## Chạy local
 
 Yêu cầu Node.js 20+ và một database Neon (https://console.neon.tech).

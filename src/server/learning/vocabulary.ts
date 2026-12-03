@@ -8,7 +8,7 @@ import { prisma } from "@/server/db";
 
 const cached = new Map<LearningLanguageId, Promise<CatalogIndustry[]>>();
 
-/** Authored curriculum vocabulary, grouped by industry and position. Cached for the server process. */
+/** Authored curriculum vocabulary, grouped by industry, position and study day. Cached for the server process. */
 export function vocabularyIndex(language: LearningLanguageId = "en"): Promise<CatalogIndustry[]> {
   let hit = cached.get(language);
   if (!hit) {

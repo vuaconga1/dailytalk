@@ -1,5 +1,6 @@
 import { VocabularyBrowser } from "@/components/vocabulary/vocabulary-browser";
 import { learningLanguageOf } from "@/domain/profile";
+import { vocabPlaybackUrls } from "@/server/learning/audio";
 import { vocabularyGroups, vocabularyIndex } from "@/server/learning/vocabulary";
 import { requirePlan } from "@/server/http/page-guards";
 
@@ -17,6 +18,7 @@ export default async function VocabularyPage({ searchParams }: Props) {
     industry?.id === user.profile.industry ? industry.positions.find((item) => item.id === user.profile.position) : undefined;
   const position = requestedPosition ?? profilePosition ?? industry?.positions[0];
   const groups = position ? await vocabularyGroups(position.clusterLabel, position.job, position.groups) : [];
+  const audioUrls = await vocabPlaybackUrls(groups.flatMap((group) => group.words.map((word) => word.word)));
 
   return (
     <section className="animate-fade-in pb-12">
@@ -42,6 +44,7 @@ export default async function VocabularyPage({ searchParams }: Props) {
           industryId={industry.id}
           positionId={position.id}
           groups={groups}
+          audioUrls={audioUrls}
         />
       )}
     </section>

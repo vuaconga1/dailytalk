@@ -2,6 +2,7 @@ import "server-only";
 import { WEWIN_VOICES } from "@/data/wewin-dailytalk/constants";
 import type { WeWinShadowingLesson } from "@/data/wewin-dailytalk/types";
 import type { Lesson } from "@/domain/types";
+import { vocabSpeechText, vocabSpeechUrl } from "@/domain/vocabulary-speech";
 import { Problem } from "@/lib/errors";
 import { canGenerateSpeech, ttsConfig } from "@/server/ai/config";
 import { speech } from "@/server/ai/speech";
@@ -130,6 +131,42 @@ export function wewinLineAudio(lesson: WeWinShadowingLesson, line: number) {
   const text = lesson.dialogue[line]?.text ?? "";
   const voice = wewinLineVoice(lesson, line);
   return { text, voice, key: clipKey(text, voice) };
+}
+
+const CLIP_LOOKUP_CHUNK = 100;
+
+/**
+ * Public playback URL for each vocabulary text that already has a clip.
+ * Direct R2 URL when the object is public; otherwise the same-origin audio route.
+ * Missing clips are omitted — this does not generate TTS.
+ */
+export async function vocabPlaybackUrls(texts: string[]): Promise<Record<string, string>> {
+  const voice = resolveWeWinVoice("male");
+  const items: { text: string; key: string }[] = [];
+  const seen = new Set<string>();
+  for (const raw of texts) {
+    const text = vocabSpeechText(raw);
+    if (!text || seen.has(text)) continue;
+    seen.add(text);
+    items.push({ text, key: clipKey(text, voice) });
+  }
+  const urls: Record<string, string> = {};
+  for (let i = 0; i < items.length; i += CLIP_LOOKUP_CHUNK) {
+    const slice = items.slice(i, i + CLIP_LOOKUP_CHUNK);
+    const stored = await prisma.audioClip.findMany({
+      where: { key: { in: slice.map((item) => item.key) } },
+      select: { key: true, r2Key: true },
+    });
+    const byKey = new Map(stored.map((row) => [row.key, row.r2Key]));
+    for (const item of slice) {
+      if (!byKey.has(item.key)) continue;
+      const r2Key = byKey.get(item.key);
+      const direct = r2Key ? publicUrl(r2Key) : null;
+      const url = direct ?? vocabSpeechUrl(item.text);
+      if (url) urls[item.text] = url;
+    }
+  }
+  return urls;
 }
 
 /** Whether each WeWIN dialogue line already has a cached clip (+ public URLs). */

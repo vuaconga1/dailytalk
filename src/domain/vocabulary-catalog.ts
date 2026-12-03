@@ -17,6 +17,10 @@ export type VocabGroup = {
   id: string;
   label: string;
   words: VocabWord[];
+  /** 1-based curriculum day. Study-day groups keep the day's 5 words in lesson order. */
+  day?: number;
+  gradeId?: string;
+  gradeLabel?: string;
 };
 
 export type CatalogPosition = {
@@ -82,48 +86,54 @@ function listed(map: Map<string, VocabWord>, skip?: Set<string>): VocabWord[] {
     .sort((a, b) => a.word.localeCompare(b.word, "en"));
 }
 
+/** Words of one curriculum day, in authored order (5 per day). */
+function dayWords(day: CurriculumDay): VocabWord[] {
+  const words: VocabWord[] = [];
+  for (const [word, ipa, pos, meaning] of day.words ?? []) {
+    const item = wordOf(word, ipa, pos, meaning, exampleOf(word, day.dialogue));
+    if (item) words.push(item);
+  }
+  return words;
+}
+
+function studyDayGroup(day: CurriculumDay, index: number, grade?: { id: string; label: string }): VocabGroup | null {
+  const words = dayWords(day);
+  if (!words.length) return null;
+  const n = index + 1;
+  return {
+    id: grade ? `${grade.id}-day-${n}` : `day-${n}`,
+    label: grade ? `${grade.label} · Ngày ${n}` : `Ngày ${n}`,
+    day: n,
+    ...(grade ? { gradeId: grade.id, gradeLabel: grade.label } : {}),
+    words,
+  };
+}
+
 function groupsFor(cluster: Cluster): VocabGroup[] {
   if (!cluster.tracks) {
-    return [{ id: "course", label: "Từ trong 30 ngày học", words: listed(collect(cluster.days)) }];
-  }
-
-  const byGrade = new Map<GradeId, Map<string, VocabWord>>();
-  for (const grade of GRADE_ORDER) {
-    const track = cluster.tracks[grade];
-    if (track) byGrade.set(grade, collect(track.days));
-  }
-  const gradeMaps = [...byGrade.values()];
-  const shared = new Set<string>();
-  const first = gradeMaps[0];
-  if (first && gradeMaps.length > 1) {
-    for (const key of first.keys()) {
-      if (gradeMaps.every((map) => map.has(key))) shared.add(key);
-    }
+    return cluster.days.flatMap((day, index) => {
+      const group = studyDayGroup(day, index);
+      return group ? [group] : [];
+    });
   }
 
   const groups: VocabGroup[] = [];
-  if (shared.size) {
-    groups.push({
-      id: "shared",
-      label: "Dùng ở mọi cấp",
-      words: listed(new Map([...first].filter(([key]) => shared.has(key)))),
-    });
-  }
   for (const grade of GRADE_ORDER) {
-    const map = byGrade.get(grade);
-    if (!map) continue;
-    const words = listed(map, shared.size ? shared : undefined);
-    if (!words.length) continue;
+    const track = cluster.tracks[grade];
+    if (!track) continue;
     const label = GRADE_LEVELS.find((item) => item.id === grade)?.label ?? grade;
-    groups.push({ id: grade, label, words });
+    for (let index = 0; index < track.days.length; index++) {
+      const group = studyDayGroup(track.days[index], index, { id: grade, label });
+      if (group) groups.push(group);
+    }
   }
 
+  const shown = new Set(groups.flatMap((group) => group.words.map((word) => word.word.toLowerCase())));
   const packs = collect(
     GRADE_ORDER.flatMap((grade) =>
       Object.values(cluster.tracks?.[grade]?.packs ?? {}).flatMap((pack) => Object.values(pack).filter((day): day is CurriculumDay => Boolean(day))),
     ),
   );
-  const shown = new Set(groups.flatMap((group) => group.words.map((word) => word.word.toLowerCase())));
   const meeting = listed(packs, shown);
   if (meeting.length) {
     groups.push({ id: "meetings", label: "Họp phụ huynh, đồng nghiệp và quản lý", words: meeting });
