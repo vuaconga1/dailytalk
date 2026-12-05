@@ -17,7 +17,7 @@ practice rooms, a QR bank-transfer paywall, a staff/admin console, and email/Zal
 ## Stack
 
 Next.js 15 (App Router, Turbopack dev) · React 19 · TypeScript · Tailwind CSS v4 ·
-Prisma 7 + Neon Postgres (`@prisma/adapter-neon`) · OpenAI (optional, `AI_MODE`) ·
+Prisma 7 + Postgres (`@prisma/adapter-pg`; Neon TCP or self-hosted) · OpenAI (optional, `AI_MODE`) ·
 Upstash QStash (reminders) · Resend (email) · Zalo OA · Cloudflare R2 (audio/recordings) ·
 SePay webhook (bank transfers) · no test framework (scripts in `scripts/` + `typecheck` + `lint`).
 

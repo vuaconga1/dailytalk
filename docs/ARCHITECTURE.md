@@ -17,7 +17,7 @@ src/server/**        server-only logic (imports "server-only"): auth, db, ai, le
    ▼
 src/domain/**        pure logic (no IO): types, access rules, curriculum assembly, scoring, validation
    ▼
-Prisma (src/server/db.ts, Neon adapter) → Neon Postgres
+Prisma (src/server/db.ts, `@prisma/adapter-pg`) → Postgres (Neon TCP/pooler or self-hosted on VPS)
 ```
 
 Rules of thumb:
@@ -93,7 +93,7 @@ Roles: `LEARNER`, `VIP` (learner with 500k plan unlocked by staff, never pays, n
 | `manageStaff`, `createAccounts`, `deleteAccounts`, `viewActivity`, `runJobs` | ADMIN |
 
 Account status: `LEAD` (registered, trial) → `ACTIVE` → `EXPIRED`; `PAUSED` blocks access.
-- `PAYMENT_ENABLED=true` (env): `LEAD` learners are on **trial** (`isTrial`): study days ≤ `TRIAL_STUDY_DAYS` (7),
+- `PAYMENT_ENABLED=true` (env): `LEAD` learners are on **trial** (`isTrial`): study days ≤ `TRIAL_STUDY_DAYS` (1),
   can use practice rooms; payment (QR or staff activation) moves them to `ACTIVE`.
 - `PAYMENT_ENABLED` not `true`: onboarding activates the learner immediately for 30 days; `/payment` returns 404.
 - After day 30 completes, `lockAt = completion + 24 h` (`FINISH_GRACE_MS`); after that the account is locked
@@ -149,7 +149,7 @@ Authoritative list with comments: `.env.example`. Never commit real secrets.
 
 | Group | Variables |
 | --- | --- |
-| Core | `DATABASE_URL` (Neon pooled), `SESSION_SECRET`, `APP_URL`, `CRON_SECRET` |
+| Core | `DATABASE_URL` (Postgres: Neon pooler or `127.0.0.1` on VPS), `SESSION_SECRET`, `APP_URL`, `CRON_SECRET` |
 | AI | `AI_MODE` (`demo`\|`openai`), `OPENAI_API_KEY`, `OPENAI_TEXT_MODEL`, `OPENAI_TRANSCRIBE_MODEL`, `OPENAI_TTS_MODEL`, `OPENAI_VOICE`, `MAX_PROVIDER_CALLS_PER_USER_DAY` (90) |
 | Self-hosted TTS | `TTS_BASE_URL`, `TTS_MODEL`, `TTS_VOICE` |
 | Reminders | `QSTASH_URL`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY`, `RESEND_API_KEY`, `EMAIL_FROM` |
@@ -161,10 +161,17 @@ Authoritative list with comments: `.env.example`. Never commit real secrets.
 
 ## 9. Deploy
 
-Vercel (`vercel.json`: Next.js, region `sin1`, build `prisma generate && next build`). Env vars set in Vercel.
+**Production (VPS):** Node 22 + PM2 (`wewin-dailytalk` on `:3000`) + Nginx + Certbot + local Postgres (`wewin_dailytalk`).
+App path `/var/www/wewin-dailytalk`; `DATABASE_URL` → `127.0.0.1`. Domain `https://dailytalk.wewin.edu.vn`.
+Daily crontab calls `/api/cron/tick` and `pg_dump` (see [`VPS_MIGRATE.md`](VPS_MIGRATE.md)).
+Runtime uses `@prisma/adapter-pg` (Neon TCP or VPS Postgres).
+
+**Legacy (Vercel):** `vercel.json` — region `sin1`, build `prisma generate && next build` (pause after stable cutover).
+
+**Other WeWIN apps on a VPS:** follow [`VPS_HOSTING_PLAYBOOK.md`](VPS_HOSTING_PLAYBOOK.md) (ports, DNS A, ecosystem env, cron/backup).
+
 Schema changes: add a migration under `prisma/migrations/` (do not edit applied ones) and apply with
-`npm run db:deploy` against production; `db:push` is for local/dev only. Attach an external scheduler
-(cron-job.org / QStash schedule / Vercel Cron) to `/api/cron/tick` once a day. Domain: `dailytalk.wewin.edu.vn`.
+`npm run db:deploy` against production; `db:push` is for local/dev only.
 Zalo domain verification file lives in `public/zalo_verifier*.html` and a matching route under `src/app/`.
 
 ## 10. Performance guardrails (summary)

@@ -7,6 +7,13 @@ Entries up to 2026-12-02 were reconstructed from git history when this documenta
 
 ## 2026-12
 
+- 2026-12-05 — trial: `TRIAL_STUDY_DAYS` reduced from 7 to 1 for unpaid `LEAD` learners when `PAYMENT_ENABLED`.
+- 2026-12-05 — settings: learners can change password on `/settings`; hide the Zalo reminder link card and learner-facing “nhắc học qua Zalo” copy (payment/admin labels softened).
+- 2026-12-05 — docs: add reusable `docs/VPS_HOSTING_PLAYBOOK.md` (Vercel/Neon → VPS for other WeWIN apps); DailyTalk details stay in `VPS_MIGRATE.md`.
+- 2026-12-05 — ops: VPS crontab — daily `/api/cron/tick` (01:15 VN) + `pg_dump` backup to `/var/backups/wewin-dailytalk` (02:30 VN, keep 7 days).
+- 2026-12-05 — ops: DNS A `dailytalk.wewin.edu.vn` → VPS `27.0.15.229`; Certbot HTTPS live; Nginx redirects HTTP→HTTPS (`docs/VPS_MIGRATE.md`).
+- 2026-12-05 — ops: VPS `.env` set `APP_URL=https://dailytalk.wewin.edu.vn` + real R2 bucket/public base; Nginx HTTP proxy ready.
+- 2026-12-05 — db/ops: switch Prisma driver from `@prisma/adapter-neon` to `@prisma/adapter-pg` (Neon TCP + VPS Postgres); add `docs/VPS_MIGRATE.md` runbook for DailyTalk hosting cutover.
 - 2026-12-03 — public e-invoice: moved `/dang-ky-goi-dailytalk` → `/xuat-hoa-don` (old URL 301-redirects), removed plan-choice field, added optional "Tên hóa đơn" (≤200); email subject/rows updated.
 - 2026-12-03 — reminders: trial (`LEAD`) learners now receive email study reminders before payment (`server/notify.ts`).
 - 2026-12-03 — ads: side promo rails on every learner page stretch to one content frame, matching `/today`. Shadowing aligns that frame to the practice row.

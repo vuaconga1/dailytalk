@@ -5,7 +5,7 @@
  * Usage: npx tsx --env-file=.env scripts/apply-test-transfer.ts [CODE]
  */
 import "dotenv/config";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { packageNameOf, planOf, type PlanId } from "../src/domain/payment";
 
@@ -16,7 +16,7 @@ async function main() {
   const connectionString = process.env.DATABASE_URL?.trim();
   if (!connectionString) throw new Error("DATABASE_URL missing");
 
-  const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
   try {
     const payment = codeArg

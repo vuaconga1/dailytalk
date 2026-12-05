@@ -244,7 +244,7 @@ export function BulkAccounts() {
         >
           <option value="">Tuỳ chỉnh (chỉ email)</option>
           <option value="email">Gói 99k — email</option>
-          <option value="full">Gói 500k — email + Zalo</option>
+          <option value="full">Gói 500k — đầy đủ (không quảng cáo)</option>
         </select>
         <select
           value={bulkTerm}

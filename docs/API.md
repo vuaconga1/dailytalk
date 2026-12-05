@@ -20,6 +20,7 @@ Routes marked **(PAYMENT_ENABLED)** return 404 when `PAYMENT_ENABLED` is not `tr
 | `/api/auth/logout` | POST | public | Clears session cookie, logs `LOGOUT`. |
 | `/api/auth/session` | GET | auth | Current session state (used by `SessionWatch`). |
 | `/api/auth/demo` | POST | public | Creates a throwaway demo learner (`isDemo`). |
+| `/api/auth/change-password` | POST | auth | Change password (`current_password`, `new_password`, `confirm_password`; min 8, letter + digit). Blocked for demo accounts. |
 
 ## Learner onboarding & settings
 

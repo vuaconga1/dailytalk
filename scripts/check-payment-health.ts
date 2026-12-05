@@ -1,12 +1,12 @@
 /** Quick read of recent payments + transfers. npx tsx --env-file=.env scripts/check-payment-health.ts */
 import "dotenv/config";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 
 async function main() {
   const connectionString = process.env.DATABASE_URL?.trim();
   if (!connectionString) throw new Error("DATABASE_URL missing");
-  const prisma = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   try {
     const [payments, transfers] = await Promise.all([
       prisma.payment.findMany({

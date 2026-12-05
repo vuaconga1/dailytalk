@@ -30,9 +30,9 @@ export const PLANS: PaymentPlan[] = [
     amount: 500_000,
     days: 30,
     label: "Gói 500.000 đ",
-    description: "Mở lộ trình 30 ngày · nhắc học qua email và Zalo",
+    description: "Mở lộ trình 30 ngày · nhắc học qua email · không quảng cáo",
     channels: ["email", "zalo"],
-    packageName: "Gói email + Zalo 30 ngày",
+    packageName: "Gói đầy đủ 30 ngày",
   },
 ];
 

@@ -42,7 +42,7 @@ with a compact promo strip below that.
 | Review days (recap lessons) use words/frames from earlier days | | `domain/curriculum/review.ts`, `Lesson.recap` |
 | Study clock (start → "Kết thúc & xem tổng kết"), capped at 2 h per start | `/api/study/start` | `server/learning/study-time.ts` |
 | Day 30 → account locks 24 h later until staff reactivate | | `api/complete`, `domain/access.ts` |
-| Trial learners: first 7 study days (`TRIAL_STUDY_DAYS`) when `PAYMENT_ENABLED` | | `domain/access.ts#canStudyDay` |
+| Trial learners: first study day only (`TRIAL_STUDY_DAYS` = 1) when `PAYMENT_ENABLED` | | `domain/access.ts#canStudyDay` |
 
 ### A3. Review & tracking
 | Item | Route | Key code |
@@ -65,14 +65,15 @@ with a compact promo strip below that.
 | Item | Route | Key code |
 | --- | --- | --- |
 | Study time (HH:MM), reminders on/off, phone, reminder email override | `/settings`, `/api/settings` | `components/settings/settings-form.tsx` |
+| Change password (current + new + confirm; demo accounts excluded) | `/settings`, `/api/auth/change-password` | `components/settings/change-password-form.tsx` |
 | QStash per-learner reminder at `study_time − 10 min`; prepares lesson, sends email and/or Zalo, enqueues next day | `/api/qstash/study-reminder` | `server/jobs.ts`, `server/integrations/qstash.ts`, `server/notify.ts` |
 | Email reminders (plans with `email` channel, plus trial `LEAD` learners before payment) via Resend; dry-run when unconfigured | | `server/integrations/email.ts`, `server/notify.ts` |
-| Zalo OA linking by `WWxxxxxx` code (plans with `zalo` channel), 48 h CS window, webhook | `/api/zalo/link`, `/api/zalo/webhook` | `components/settings/zalo-link-card.tsx`, `server/integrations/zalo.ts` |
+| Zalo OA linking UI is hidden from learner settings; webhook + staff Zalo status remain (`/api/zalo/*`, admin learner detail) | `/api/zalo/link`, `/api/zalo/webhook` | `components/settings/zalo-link-card.tsx` (unused on page), `server/integrations/zalo.ts` |
 
 ### A6. Payment (only when `PAYMENT_ENABLED=true`)
 | Item | Route | Key code |
 | --- | --- | --- |
-| Plans: `email` 99,000 đ / 30 days (email reminders, ad rails) and `full` 500,000 đ / 30 days (email + Zalo, no ads) | `/payment` | `domain/payment.ts` |
+| Plans: `email` 99,000 đ / 30 days (email reminders, ad rails) and `full` 500,000 đ / 30 days (email reminders, no ads; Zalo channel still unlocked server-side) | `/payment` | `domain/payment.ts` |
 | VietQR image + `WWP…` transfer code; page polls order status every 10 s | `/payment` | `components/payment/payment-panel.tsx`, `server/payments.ts` |
 | Auto-activation via SePay webhook matched on code + amount; idempotent per transaction | `/api/payment/webhook` | `server/payments.ts#recordTransfer` |
 | Manual path: learner presses "Tôi đã chuyển khoản" (`CLAIMED`) → staff approve/reject in admin | `/api/payment/claim`, `/api/admin/payments` | `server/payments.ts` |

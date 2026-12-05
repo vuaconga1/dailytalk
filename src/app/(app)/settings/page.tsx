@@ -1,20 +1,14 @@
+import { ChangePasswordForm } from "@/components/settings/change-password-form";
 import { SettingsForm } from "@/components/settings/settings-form";
-import { ZaloLinkCard } from "@/components/settings/zalo-link-card";
-import { zaloReminderEligible } from "@/domain/payment";
 import { requirePlan } from "@/server/http/page-guards";
 import { prisma } from "@/server/db";
-import { oaFollowUrl, zaloConfigured } from "@/server/integrations/zalo";
 
 export default async function SettingsPage() {
   const user = await requirePlan();
-  const [link, contact] = await Promise.all([
-    user.isDemo ? Promise.resolve(null) : prisma.zaloLink.findUnique({ where: { userId: user.id } }),
-    prisma.user.findUnique({
-      where: { id: user.id },
-      select: { phone: true, reminderEmail: true },
-    }),
-  ]);
-  const eligible = zaloReminderEligible(user.reminderChannels);
+  const contact = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { phone: true, reminderEmail: true },
+  });
   const loginEmail = user.isDemo ? "Tài khoản demo" : user.email;
 
   return (
@@ -40,17 +34,7 @@ export default async function SettingsPage() {
           reminders={user.profile.reminders}
         />
 
-        {!user.isDemo && (
-          <ZaloLinkCard
-            initial={{
-              configured: zaloConfigured(),
-              oaUrl: oaFollowUrl(),
-              linked: Boolean(link),
-              followed: link?.followed ?? false,
-              eligible,
-            }}
-          />
-        )}
+        {!user.isDemo && <ChangePasswordForm />}
       </div>
     </section>
   );

@@ -37,11 +37,7 @@ function CopyRow({ label, value, display }: { label: string; value: string; disp
 }
 
 function channelLabel(channels: string[]): string {
-  const hasZalo = channels.includes("zalo");
-  const hasEmail = channels.includes("email");
-  if (hasEmail && hasZalo) return "Nhắc học qua email và Zalo";
-  if (hasEmail) return "Nhắc học qua email";
-  if (hasZalo) return "Nhắc học qua Zalo";
+  if (channels.includes("email") || channels.includes("zalo")) return "Nhắc học qua email";
   return "Không nhắc học tự động";
 }
 
@@ -138,7 +134,7 @@ export function PaymentPanel({ defaultPlanId, trial, defaultName, defaultPhone, 
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="card">
         <h2 className="mb-1 text-xl font-bold text-navy">1. Chọn gói học</h2>
-        <p className="mb-4 text-sm text-muted">Mỗi gói mở lộ trình 30 ngày. Khác biệt ở kênh nhắc học.</p>
+        <p className="mb-4 text-sm text-muted">Mỗi gói mở lộ trình 30 ngày. Gói 500.000 đ không hiện quảng cáo hai bên.</p>
         <div className="grid gap-2.5">
           {PLANS.map((p) => (
             <button

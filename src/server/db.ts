@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaNeon } from "@prisma/adapter-neon";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
@@ -14,7 +14,8 @@ function client(): PrismaClient {
   }
   const connectionString = process.env.DATABASE_URL?.trim();
   if (!connectionString) throw new Error("DATABASE_URL chưa được cấu hình. Xem .env.example.");
-  const created = new PrismaClient({ adapter: new PrismaNeon({ connectionString }) });
+  // PrismaPg works with Neon (TCP / pooler) and self-hosted Postgres on a VPS.
+  const created = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
   // Cached on globalThis in every environment: survives dev HMR and reuses warm serverless instances.
   globalForPrisma.prisma = created;
   return created;

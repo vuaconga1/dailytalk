@@ -218,7 +218,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
                   <select id="planId" name="planId" defaultValue="">
                     <option value="">Tuỳ chỉnh (mặc định chỉ email)</option>
                     <option value="email">Gói 99.000 đ — email</option>
-                    <option value="full">Gói 500.000 đ — email + Zalo</option>
+                    <option value="full">Gói 500.000 đ — đầy đủ (không quảng cáo)</option>
                   </select>
                 </div>
                 <div className="field">
@@ -282,7 +282,7 @@ export default async function LearnerDetailPage({ params }: { params: Promise<{ 
                 Tương tác cuối: {learner.zaloLink.lastInteractionAt ? dateTime(learner.zaloLink.lastInteractionAt) : "—"}
               </p>
             ) : (
-              <p className="text-sm text-muted">Chưa liên kết. Hướng dẫn học viên vào Cài đặt → Nhắc học qua Zalo.</p>
+              <p className="text-sm text-muted">Chưa liên kết Zalo OA. Phần liên kết trên Cài đặt học viên đang ẩn.</p>
             )}
             {learner.notifications.length > 0 && (
               <ul className="mt-3 grid gap-2 text-xs">
